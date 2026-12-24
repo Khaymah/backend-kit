@@ -3,6 +3,7 @@
   "version": "0.1.0-rc.0",
   "private": true,
   "description": "Framework-neutral backend core: env, logging, lifecycle, crypto, errors, HTTP contract and Redis helpers.",
+  "license": "MIT",
   "files": [
     "dist",
     "README.md",

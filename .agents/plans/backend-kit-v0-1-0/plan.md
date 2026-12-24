@@ -12,7 +12,7 @@ Acceptance: typecheck, tests, build and dist smoke test pass on Bun and Node 20,
 - [x] `README.md` covering every entry point, and `CHANGELOG.md`
 - [x] `ci.yml`: Bun job and Node 20, 22, 24 matrix; core import check
 - [x] Independent review of the diff, findings fixed
-- [ ] Private repository created, first commit pushed, CI green on GitHub
+- [ ] Repository created, first commit pushed, CI green on GitHub
 
 ## Phase 2: M1 Hono and Postgres
 Acceptance: contract and store suites pass, the Bun pilot project's tests pass on an rc tag
@@ -46,7 +46,7 @@ Acceptance: security review done and v0.1.0 tagged
 Decisions, blockers and anything the next session must know.
 
 - Each phase needs the owner's explicit go-ahead before it starts.
-- The repository stays private until code ownership is confirmed; the licence (MIT) is added when it goes public, with a fresh history.
+- The repository is public under the MIT licence, by the owner's decision on 2026-12-24. The package is not published to npm; `private: true` stays in `package.json` until the npm scope is registered.
 - Unit tests run on Bun only (`bun:test`). On Node the coverage is the `dist` smoke tests.
 - `ioredis` 6 was checked once by hand (typecheck and the full suite on 6.2.0); CI runs the 5.x line only.
 - `zod` 4.3.0 (the peer floor) was checked once by hand: typecheck and the unit tests.

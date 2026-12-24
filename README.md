@@ -275,3 +275,7 @@ bun run smoke:consumer
 - One folder per entry point under `Src`, each with an `Index.ts`.
 - Relative imports carry the `.ts` extension; the build rewrites them.
 - Core folders never import a framework or a driver. Anything that does lives in its own entry point with the dependency declared as an optional peer.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

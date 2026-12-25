@@ -14,19 +14,19 @@
 | `app/hono.ts` | Hono على Bun |
 | `app/elysia.ts` | Elysia على Bun |
 | `app/uws.mjs` | uWebSockets.js على Node |
-| `app/hono-node.mjs` | Hono على Node بـ `@hono/node-server` |
+| `app/hono-node.mjs` | Hono على Node بـ &lrm;`@hono/node-server` |
 | `schema.sql` | جدول `users` و 10,000 صف |
 | `run.py` | بيشغّل كل سيرفر، يحمّل عليه بـ `oha`، ويكتب النتايج |
 | `results.json` | النتايج الخام للقياس المنشور: 72 تشغيل وملخصهم |
 
-الخمس سيرفرات بيقدّموا نفس الـ endpoints بنفس الـ queries. ملفّي Bun فيهم كمان `/dbn` و `/listn`، ودول نفس الـ queries بـ `Bun.sql` بدل postgres.js.
+الخمس سيرفرات بيقدّموا نفس الـ endpoints بنفس الـ queries. ملفّي Bun فيهم كمان &lrm;`/dbn` و &lrm;`/listn`، ودول نفس الـ queries بـ `Bun.sql` بدل postgres.js.
 
 ## المتطلبات
 
-- نظام Linux بـ 4 cores على الأقل. الـ script بيثبّت السيرفر على cores 0 و 1 والـ load generator على 2 و 3 بـ `taskset`، وبيقرا استهلاك الـ CPU والذاكرة من `/proc`.
+- نظام Linux بـ 4 cores على الأقل. الـ script بيثبّت السيرفر على cores 0 و 1 والـ load generator على 2 و 3 بـ `taskset`، وبيقرا استهلاك الـ CPU والذاكرة من &lrm;`/proc`.
 - Bun 1.4.5 و Node.js 22.24.0 عشان تعيد نفس القياس، أو الإصدارات اللي عايز تقيسها.
-- Python 3.
-- PostgreSQL 16.
+- لغة Python 3.
+- قاعدة بيانات PostgreSQL 16.
 - [oha](https://github.com/hatoo/oha) 1.17.0 في الـ `PATH`، أو مساره في المتغير `OHA`.
 - `git`، لأن uWebSockets.js بتتثبّت من GitHub مش من npm.
 

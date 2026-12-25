@@ -34,10 +34,10 @@ bun add "github:Khaymah/backend-kit#v0.1.0"
 
 | Entry point | ثبّت معاه |
 |---|---|
-| `/Hono` | `hono` 4.12 أو أحدث، أو 5. Hono 5 منشور كـ ES module بس وهو نفسه محتاج Node.js 22.12؛ معاه `/Hono` محتاج Node.js 22.12 أو أحدث، أو Bun. مشروع TypeScript بيطلع CommonJS يقدر يستورد Hono 5 بـ `module: nodenext` (TypeScript 5.8 أو أحدث) أو `module: node20` (TypeScript 5.9 أو أحدث)، ومايقدرش بـ `node16` أو `node18` أو resolution `node10`. مشاريع الـ ES modules مش متأثرة |
-| `/HonoOpenApi` | `hono`، `hono-openapi` 1.3 أو أحدث، `@scalar/hono-api-reference` 0.10 أو 0.11 أو 0.12، و `@standard-schema/spec`. محتاج Node.js 22.12 أو أحدث، أو Bun. مع Hono 5 خد `@scalar/hono-api-reference` 0.12: خطّي 0.10 و 0.11 بيعلنوا Hono 4 بس، و npm بيرفض يثبّتهم جنب Hono 5 |
-| `/Postgres` | `drizzle-orm` 0.45 و `pg` 8.20 أو أحدث |
-| `/Redis`، و `CreateTestRedis` في `/Testing` | `ioredis` 5.10 أو أحدث، أو 6 |
+| &lrm;`/Hono` | `hono` 4.12 أو أحدث، أو 5. Hono 5 منشور كـ ES module بس وهو نفسه محتاج Node.js 22.12؛ معاه &lrm;`/Hono` محتاج Node.js 22.12 أو أحدث، أو Bun. مشروع TypeScript بيطلع CommonJS يقدر يستورد Hono 5 بـ `module: nodenext` (TypeScript 5.8 أو أحدث) أو `module: node20` (TypeScript 5.9 أو أحدث)، ومايقدرش بـ `node16` أو `node18` أو resolution `node10`. مشاريع الـ ES modules مش متأثرة |
+| &lrm;`/HonoOpenApi` | `hono`، `hono-openapi` 1.3 أو أحدث، &lrm;`@scalar/hono-api-reference` 0.10 أو 0.11 أو 0.12، و &lrm;`@standard-schema/spec`. محتاج Node.js 22.12 أو أحدث، أو Bun. مع Hono 5 خد &lrm;`@scalar/hono-api-reference` 0.12: خطّي 0.10 و 0.11 بيعلنوا Hono 4 بس، و npm بيرفض يثبّتهم جنب Hono 5 |
+| &lrm;`/Postgres` | `drizzle-orm` 0.45 و `pg` 8.20 أو أحدث |
+| &lrm;`/Redis`، و `CreateTestRedis` في &lrm;`/Testing` | `ioredis` 5.10 أو أحدث، أو 6 |
 
 بيشتغل من TypeScript ومن JavaScript العادي، بـ `import` وبـ `require`. الاتنين بيحمّلوا نفس الكود المبني، ففحوصات `instanceof` على classes الـ package ده بتفضل صح بين الاتنين.
 
@@ -49,18 +49,18 @@ bun add "github:Khaymah/backend-kit#v0.1.0"
 
 | Entry point | بيدّيك إيه |
 |---|---|
-| `@khaymah/backend-kit/Env` | أدوات Zod لمتغيرات الـ environment، و `LoadEnv` |
-| `@khaymah/backend-kit/Logger` | `CreateLogger`، `NOOP_LOGGER`، `ILogger` |
-| `@khaymah/backend-kit/Lifecycle` | `LifecycleManager`، `OnShutdown`، `InstallSignalHandlers`، `CreateInstanceId` |
-| `@khaymah/backend-kit/Crypto` | تشفير، HMAC، hashing، مفاتيح API، وتوقيع الـ webhooks |
-| `@khaymah/backend-kit/Errors` | `AppError` والـ subclasses بتاعته، و `ERROR_CODES` |
-| `@khaymah/backend-kit/Http` | أجسام الردود، الـ error mapper، تفاصيل الـ validation، الـ request id، الـ health checks، مصادقة الخدمات بمفتاح، الـ schemas، و HTTP client |
-| `@khaymah/backend-kit/Stores` | `IServiceClientStore`، `CreateServiceClientKey` |
-| `@khaymah/backend-kit/Hono` | `RequestId`، `CreateErrorHandler`، `NotFoundHandler`، دوال `Send…`، `Validate`، `CreateHealthRoute`، `CreateServiceAuth` |
-| `@khaymah/backend-kit/HonoOpenApi` | `Validate` بيوثّق الـ route كمان، و `MountApiDocs` |
-| `@khaymah/backend-kit/Postgres` | `CreateDatabase`، `RunMigrations`، `BaseColumns`، جدول الـ service clients والـ store بتاعه، و `CreateTestDatabase` |
-| `@khaymah/backend-kit/Redis` | `CreateRedisClient`، `DistributedLock` |
-| `@khaymah/backend-kit/Testing` | `Sleep`، `WaitFor`، `CreateTestRedis` |
+| &lrm;`@khaymah/backend-kit/Env` | أدوات Zod لمتغيرات الـ environment، و `LoadEnv` |
+| &lrm;`@khaymah/backend-kit/Logger` | `CreateLogger`، `NOOP_LOGGER`، `ILogger` |
+| &lrm;`@khaymah/backend-kit/Lifecycle` | `LifecycleManager`، `OnShutdown`، `InstallSignalHandlers`، `CreateInstanceId` |
+| &lrm;`@khaymah/backend-kit/Crypto` | تشفير، HMAC، hashing، مفاتيح API، وتوقيع الـ webhooks |
+| &lrm;`@khaymah/backend-kit/Errors` | `AppError` والـ subclasses بتاعته، و `ERROR_CODES` |
+| &lrm;`@khaymah/backend-kit/Http` | أجسام الردود، الـ error mapper، تفاصيل الـ validation، الـ request id، الـ health checks، مصادقة الخدمات بمفتاح، الـ schemas، و HTTP client |
+| &lrm;`@khaymah/backend-kit/Stores` | `IServiceClientStore`، `CreateServiceClientKey` |
+| &lrm;`@khaymah/backend-kit/Hono` | `RequestId`، `CreateErrorHandler`، `NotFoundHandler`، دوال `Send…`&lrm;، `Validate`، `CreateHealthRoute`، `CreateServiceAuth` |
+| &lrm;`@khaymah/backend-kit/HonoOpenApi` | `Validate` بيوثّق الـ route كمان، و `MountApiDocs` |
+| &lrm;`@khaymah/backend-kit/Postgres` | `CreateDatabase`، `RunMigrations`، `BaseColumns`، جدول الـ service clients والـ store بتاعه، و `CreateTestDatabase` |
+| &lrm;`@khaymah/backend-kit/Redis` | `CreateRedisClient`، `DistributedLock` |
+| &lrm;`@khaymah/backend-kit/Testing` | `Sleep`، `WaitFor`، `CreateTestRedis` |
 
 ## متغيرات الـ environment: Env
 
@@ -103,7 +103,7 @@ OnShutdown("Database", () => Pool.end(), SHUTDOWN_ORDER.CONNECTIONS);
 InstallSignalHandlers({ DrainTimeoutMs: 15_000, Logger });
 ```
 
-عند `SIGTERM` أو `SIGINT` الـ hooks بتشتغل بترتيب تصاعدي، والـ hooks اللي ليها نفس الترتيب بتشتغل مع بعض، والـ drain كله محدود بـ `DrainTimeoutMs`. الـ process بيخرج بـ `0` لو كل الـ hooks خلصت و `1` غير كده. `CreateInstanceId(Configured)` بيرجّع id جديد في كل نداء: القيمة المتحددة (أو اسم الـ host ورقم الـ process) وبعدها لاحقة عشوائية.
+عند `SIGTERM` أو `SIGINT` الـ hooks بتشتغل بترتيب تصاعدي، والـ hooks اللي ليها نفس الترتيب بتشتغل مع بعض، والـ drain كله محدود بـ `DrainTimeoutMs`. الـ process بيخرج بـ `0` لو كل الـ hooks خلصت و `1` غير كده. `CreateInstanceId(Configured)`&lrm; بيرجّع id جديد في كل نداء: القيمة المتحددة (أو اسم الـ host ورقم الـ process) وبعدها لاحقة عشوائية.
 
 ## التشفير والتوقيع: Crypto
 
@@ -121,12 +121,12 @@ const Header = SignWebhook(Secret, RawBody);
 const Valid = VerifyWebhook([CurrentSecret, PreviousSecret], RawBody, Header);
 ```
 
-- التشفير AES-256-GCM بـ IV عشوائي لكل قيمة؛ المفتاح 32 byte (64 حرف hex). `Decrypt` بيرمي `DecryptionError` لو المفتاح غلط أو البيانات اتغيّرت. القيمة المشفّرة مش مربوطة بالصف ولا بالـ tenant اللي اتخزنت له: اللي يقدر يكتب في قاعدة البيانات يقدر ينسخها لصف تاني، وهتتفك هناك عادي. غيّر المفتاح قبل ما توصل لـ 2^32 قيمة مشفّرة بيه بوقت كبير.
+- التشفير AES-256-GCM بـ IV عشوائي لكل قيمة؛ المفتاح 32 byte (64 حرف hex). `Decrypt` بيرمي `DecryptionError` لو المفتاح غلط أو البيانات اتغيّرت. القيمة المشفّرة مش مربوطة بالصف ولا بالـ tenant اللي اتخزنت له: اللي يقدر يكتب في قاعدة البيانات يقدر ينسخها لصف تاني، وهتتفك هناك عادي. غيّر المفتاح قبل ما توصل لـ &lrm;2^32 قيمة مشفّرة بيه بوقت كبير.
 - الـ `SafeCompare` بيقارن في وقت ثابت (constant time)، وبيرجّع `false` لو القيمة المتوقعة فاضية.
-- الـ `SignWebhook` بيطلّع `t=<unix seconds>,v1=<hmac>` محسوب على `<timestamp>.<body>`. `VerifyWebhook` بيقبل كذا secret (عشان الـ rotation) وبيرفض التوقيعات الأقدم من 300 ثانية إلا لو بعتّ tolerance تانية. `InspectWebhookSignature` بيرجّع سبب الرفض. أي tolerance مش رقم محدود (finite) أكبر من أو يساوي صفر بترمي `RangeError`، عشان إعداد ناقص مايقدرش يلغي فحص انتهاء الصلاحية.
+- الـ `SignWebhook` بيطلّع `t=<unix seconds>,v1=<hmac>`&lrm; محسوب على &lrm;`<timestamp>.<body>`&lrm;. `VerifyWebhook` بيقبل كذا secret (عشان الـ rotation) وبيرفض التوقيعات الأقدم من 300 ثانية إلا لو بعتّ tolerance تانية. `InspectWebhookSignature` بيرجّع سبب الرفض. أي tolerance مش رقم محدود (finite) أكبر من أو يساوي صفر بترمي `RangeError`، عشان إعداد ناقص مايقدرش يلغي فحص انتهاء الصلاحية.
 - التوقيع بيغطي الـ timestamp والـ body، ومفيش حاجة تانية. `BuildWebhookHeaders` بيبعت كمان `X-Platform-Event-Id` و `X-Platform-Event-Type`، والاتنين دول مش متوقّعين: المستقبِل يقرا الـ event id والـ type من الـ body الموقّع، ويستخدم الـ headers للتوجيه والـ logs بس.
 - مفيش حاجة هنا بتفتكر delivery شافتها قبل كده. أي delivery اتلقطت بتتحقق تاني لحد ما الـ timestamp بتاعها يخرج من نافذة الـ tolerance، فالمستقبِل يخزّن الـ event id اللي في الـ body ويتجاهل أي id اتعامل معاه قبل كده.
-- الـ `VerifyMetaSignature` بيفحص header `X-Hub-Signature-256` (`sha256=<hex>`).
+- الـ `VerifyMetaSignature` بيفحص header `X-Hub-Signature-256` (`sha256=<hex>`&lrm;).
 
 ## الأخطاء: Errors
 
@@ -146,14 +146,14 @@ throw new RateLimitedError("Too many requests", 30);
 | `AuthRequiredError` | 401 | `AUTH_REQUIRED` |
 | `AuthInvalidError` | 401 | `AUTH_INVALID` |
 | `ForbiddenError` | 403 | `FORBIDDEN` |
-| `NotFoundError` | 404 | مفيش: ابعت `<ENTITY>_NOT_FOUND` |
+| `NotFoundError` | 404 | مفيش: ابعت &lrm;`<ENTITY>_NOT_FOUND` |
 | `ConflictError` | 409 | `CONFLICT` |
 | `RateLimitedError` | 429 | `RATE_LIMITED` |
 | `InternalError` | 500 | `INTERNAL_ERROR` |
 | `ServiceUnavailableError` | 503 | `SERVICE_UNAVAILABLE` |
 | `UpstreamError` | 502، أو 504 للـ timeout | `UPSTREAM_ERROR`، `UPSTREAM_UNREACHABLE`، `UPSTREAM_TIMEOUT` |
 
-أغلب الـ constructors بتاخد `(Message, Details, Code)`. الاستثناءات: `RateLimitedError(Message, RetryAfterSeconds, Details)` و `ServiceUnavailableError(Message, Details, Code, RetryAfterSeconds)` و `InternalError(Message, Details)`. لو الـ status مالوش class، استخدم `new AppError(Message, StatusCode, Code, Details)`، زي `422` لقاعدة business بـ code خاص. الـ codes بصيغة `UPPER_SNAKE`، ثابتة، ومابتتغيرش أساميها.
+أغلب الـ constructors بتاخد &lrm;`(Message, Details, Code)`&lrm;. الاستثناءات: `RateLimitedError(Message, RetryAfterSeconds, Details)`&lrm; و `ServiceUnavailableError(Message, Details, Code, RetryAfterSeconds)`&lrm; و `InternalError(Message, Details)`&lrm;. لو الـ status مالوش class، استخدم `new AppError(Message, StatusCode, Code, Details)`&lrm;، زي `422` لقاعدة business بـ code خاص. الـ codes بصيغة `UPPER_SNAKE`، ثابتة، ومابتتغيرش أساميها.
 
 الـ `UpstreamError` بيرميه الـ HTTP client. الـ `Target` و `Status` و `Body` و `Attempts` بتوعه بيفضلوا على الـ error object ويروحوا للـ log، ومابيبقوش جزء من أي رد.
 
@@ -205,11 +205,11 @@ const Body = ToErrorBody(Mapped);
 
 | القيمة المرمية | النتيجة |
 |---|---|
-| `AppError` | الـ status والـ code والرسالة والتفاصيل بتوعه. مع `VALIDATION_FAILED`، كل تفصيلة بتتبني من جديد كـ `{Field, Code, Message, Params?}` والقايمة بحد أقصى 50 |
-| `ZodError` | `400 VALIDATION_FAILED` بتفصيلة لكل issue |
-| أي حاجة تانية | `500 INTERNAL_ERROR` برسالة `Internal server error` ومن غير تفاصيل؛ الـ error الأصلي بيروح للـ log بس |
+| `AppError` | الـ status والـ code والرسالة والتفاصيل بتوعه. مع `VALIDATION_FAILED`، كل تفصيلة بتتبني من جديد كـ &lrm;`{Field, Code, Message, Params?}`&lrm; والقايمة بحد أقصى 50 |
+| `ZodError` | &lrm;`400 VALIDATION_FAILED` بتفصيلة لكل issue |
+| أي حاجة تانية | &lrm;`500 INTERNAL_ERROR` برسالة `Internal server error` ومن غير تفاصيل؛ الـ error الأصلي بيروح للـ log بس |
 
-الـ `MapClientStatusError(Status, Message, Request, Logger, Carried)` بيغطي الأخطاء اللي الـ framework بيطلّعها بنفسه، زي route مش موجود (`404 NOT_FOUND`) أو body أكبر من المسموح (`413 PAYLOAD_TOO_LARGE`). الـ `429` بياخد `Retry-After`. الـ `Carried` بيخلّي الـ adapter يعدّي قيم `RetryAfter` و `WwwAuthenticate` اللي لقاها على الـ error بتاع الـ framework. أي status برّه 4xx بيترد عليه بـ `500 INTERNAL_ERROR` برسالة ثابتة، والأصلي بيروح للـ log.
+الـ `MapClientStatusError(Status, Message, Request, Logger, Carried)`&lrm; بيغطي الأخطاء اللي الـ framework بيطلّعها بنفسه، زي route مش موجود (&lrm;`404 NOT_FOUND`) أو body أكبر من المسموح (&lrm;`413 PAYLOAD_TOO_LARGE`). الـ `429` بياخد `Retry-After`. الـ `Carried` بيخلّي الـ adapter يعدّي قيم `RetryAfter` و `WwwAuthenticate` اللي لقاها على الـ error بتاع الـ framework. أي status برّه 4xx بيترد عليه بـ &lrm;`500 INTERNAL_ERROR` برسالة ثابتة، والأصلي بيروح للـ log.
 
 الـ `ResolveRequestId` بيحتفظ بالـ id الجاي لو كان من 8 لـ 128 حرف أو رقم أو نقطة أو شرطة أو underscore، وغير كده بيولّد UUID.
 
@@ -238,7 +238,7 @@ const Authenticate = CreateServiceAuthenticator({ LookupByKeyHash: Store.FindByK
 const Client = await Authenticate({ Authorization: Headers.authorization, ApiKey: Headers["x-api-key"] }, ["orders:write"], Path);
 ```
 
-المفتاح بيتقري من `Authorization: Bearer <key>` الأول، وبعده من header مفتاح الـ API. بيتعمله hash بـ SHA-256 قبل البحث، وأول 12 حرف منه بس هم اللي ممكن يتسجّلوا في الـ log. الـ scope الممنوح بيطابق المطلوب لو كان زيه بالظبط، أو `*`، أو wildcard على namespace زي `orders:*`.
+المفتاح بيتقري من `Authorization: Bearer <key>`&lrm; الأول، وبعده من header مفتاح الـ API. بيتعمله hash بـ SHA-256 قبل البحث، وأول 12 حرف منه بس هم اللي ممكن يتسجّلوا في الـ log. الـ scope الممنوح بيطابق المطلوب لو كان زيه بالظبط، أو &lrm;`*`&lrm;، أو wildcard على namespace زي `orders:*`&lrm;.
 
 - لو الـ request فيه الاتنين headers، قيمة الـ Bearer بس هي اللي بتتفحص. أي proxy بيعدّ أو بينسب الـ requests بـ `X-Api-Key` لازم يقرا نفس الـ header اللي التطبيق بيقراه.
 - قايمة scopes مطلوبة فاضية بتقبل أي client نشط: النداء بيعمل authentication ومابيعملش authorization. ماتبنيش القايمة من configuration ممكن ترجع فاضية.
@@ -246,13 +246,13 @@ const Client = await Authenticate({ Authorization: Headers.authorization, ApiKey
 
 | الحالة | اللي بيترمي |
 |---|---|
-| مفيش مفتاح | `401 AUTH_REQUIRED`، والتفاصيل `[{ Reason: "MISSING_KEY" }]` |
-| مفتاح بشكل مستحيل يكون مفتاح، أو مجهول | `401 AUTH_INVALID`، والتفاصيل `[{ Reason: "INVALID_KEY" }]` |
-| مفتاح client متعطّل | `401 AUTH_INVALID`، والتفاصيل `[{ Reason: "INACTIVE_KEY" }]` |
-| scope مطلوب ناقص | `403 FORBIDDEN`، والتفاصيل `[{ MissingScopes: [...] }]` |
-| البحث نفسه فشل | `503 SERVICE_UNAVAILABLE` |
+| مفيش مفتاح | &lrm;`401 AUTH_REQUIRED`، والتفاصيل &lrm;`[{ Reason: "MISSING_KEY" }]`&lrm; |
+| مفتاح بشكل مستحيل يكون مفتاح، أو مجهول | &lrm;`401 AUTH_INVALID`، والتفاصيل &lrm;`[{ Reason: "INVALID_KEY" }]`&lrm; |
+| مفتاح client متعطّل | &lrm;`401 AUTH_INVALID`، والتفاصيل &lrm;`[{ Reason: "INACTIVE_KEY" }]`&lrm; |
+| scope مطلوب ناقص | &lrm;`403 FORBIDDEN`، والتفاصيل &lrm;`[{ MissingScopes: [...] }]`&lrm; |
+| البحث نفسه فشل | &lrm;`503 SERVICE_UNAVAILABLE` |
 
-الدالة دي محايدة ومش مربوطة بـ framework. `/Hono` بيلفّها كـ middleware.
+الدالة دي محايدة ومش مربوطة بـ framework. &lrm;`/Hono` بيلفّها كـ middleware.
 
 ### الـ HTTP client
 
@@ -273,7 +273,7 @@ import { CreateServiceClientKey } from "@khaymah/backend-kit/Stores";
 import type { IServiceClientStore } from "@khaymah/backend-kit/Stores";
 ```
 
-الـ `IServiceClientStore` هو اللي مصادقة الخدمات محتاجاه من قاعدة البيانات: `FindByKeyHash(KeyHash)` و `Register(Input)`. `/Postgres` بينفّذه؛ وأي تنفيذ لقاعدة بيانات تانية محتاج يحقق نفس الـ interface بس. `CreateServiceClientKey(Prefix = "psk")` بيرجّع `{ Key, KeyHash, KeyPrefix }` عشان التنفيذ يخزّنهم: المفتاح بيتعرض لصاحبه مرة واحدة، واللي بيتخزّن هو الـ hash وأول 12 حرف بس.
+الـ `IServiceClientStore` هو اللي مصادقة الخدمات محتاجاه من قاعدة البيانات: `FindByKeyHash(KeyHash)`&lrm; و `Register(Input)`&lrm;. &lrm;`/Postgres` بينفّذه؛ وأي تنفيذ لقاعدة بيانات تانية محتاج يحقق نفس الـ interface بس. `CreateServiceClientKey(Prefix = "psk")`&lrm; بيرجّع &lrm;`{ Key, KeyHash, KeyPrefix }`&lrm; عشان التنفيذ يخزّنهم: المفتاح بيتعرض لصاحبه مرة واحدة، واللي بيتخزّن هو الـ hash وأول 12 حرف بس.
 
 ## الـ adapter بتاع Hono
 
@@ -313,13 +313,13 @@ App.get("/orders", RequireServiceClient("orders:read"), Validate("query", Pagina
 });
 ```
 
-- الـ `RequestId()` بيحدد الـ request id مرة واحدة، بيتيحه عن طريق `GetRequestId(C)`، وبيحط `X-Request-Id` على كل رد. ردود الأخطاء بتاخد id والـ header حتى من غيره. وبيلفّ أي قيمة مرمية مش `Error` جوه `Error`، عشان الـ error handler يرد عليها؛ Hono لوحده مابيبعتش قيمة زي دي لـ `onError`.
-- الـ `CreateErrorHandler(Logger)` بيرد على كل `Error` مرمي بشكل الخطأ الموحّد: `AppError`، و `ZodError`، و `HTTPException` بتاع Hono، وأي error تاني. مع `HTTPException`: الـ 4xx بيحتفظ بالـ status والرسالة، و `Retry-After` و `WWW-Authenticate` اللي على رد الـ exception بيفضلوا، و `429` من غير hint بياخد `Retry-After: 5`، وأي status تاني بيبقى `500 INTERNAL_ERROR`.
-- الـ `NotFoundHandler` بيرد على الـ route المجهول بـ `404 NOT_FOUND` والرسالة `Route not found`. المسار المطلوب مابيتكررش في الـ body.
-- دوال الإرسال: `SendSuccess(C, Data, Message?, Status?, Meta?)`، `SendCreated`، `SendAccepted`، `SendPaginated(C, Items, Meta, Message?)`، `SendCursorPaginated`، `SendNoContent`، و `SendError(C, Status, Code, Message, Details?)`.
-- الـ `Validate(Target, Schema)` بيفحص `json` أو `query` أو `param` أو `header` أو `cookie` أو `form` على zod schema، وبيسلّم القيمة بعد الـ parse لـ `C.req.valid(Target)`. الـ input الغلط بيرجّع `400 VALIDATION_FAILED` بالرسالة `Invalid request <target>`؛ والـ body اللي مش JSON بيرجّع `400 BAD_REQUEST`. الـ schema ممكن يكون فيه فحوصات asynchronous.
-- الـ `CreateHealthRoute(Checks, { Path, TimeoutMs, Service, Logger })` بيقدّم `GET /health`. لو كل الـ checks نجحت بيرجّع `200` ومعاه `{ Status: "ok", Service, Checks: [{ Name, Ok, LatencyMs }] }`. أي فشل بيرجّع `503 SERVICE_UNAVAILABLE` مع `Retry-After` ونفس القايمة كتفاصيل؛ نص الفشل بيروح للـ log مش للرد. الـ route من غير authentication وبيشغّل كل الـ checks مع كل request: خلّيه برّه الشبكة العامة، أو ركّبه ورا middleware بتاعك.
-- الـ `CreateServiceAuth(Options)` بيرجّع `RequireServiceClient(...Scopes)`. بيقرا `Authorization: Bearer <key>` أو `X-Api-Key`، بيطبّق القواعد اللي في [مصادقة الخدمات بمفتاح](#service-key-authentication)، وبيخزّن الـ client عشان `GetServiceClient(C)`.
+- الـ `RequestId()`&lrm; بيحدد الـ request id مرة واحدة، بيتيحه عن طريق `GetRequestId(C)`&lrm;، وبيحط `X-Request-Id` على كل رد. ردود الأخطاء بتاخد id والـ header حتى من غيره. وبيلفّ أي قيمة مرمية مش `Error` جوه `Error`، عشان الـ error handler يرد عليها؛ Hono لوحده مابيبعتش قيمة زي دي لـ `onError`.
+- الـ `CreateErrorHandler(Logger)`&lrm; بيرد على كل `Error` مرمي بشكل الخطأ الموحّد: `AppError`، و `ZodError`، و `HTTPException` بتاع Hono، وأي error تاني. مع `HTTPException`: الـ 4xx بيحتفظ بالـ status والرسالة، و `Retry-After` و `WWW-Authenticate` اللي على رد الـ exception بيفضلوا، و `429` من غير hint بياخد `Retry-After: 5`، وأي status تاني بيبقى &lrm;`500 INTERNAL_ERROR`.
+- الـ `NotFoundHandler` بيرد على الـ route المجهول بـ &lrm;`404 NOT_FOUND` والرسالة `Route not found`. المسار المطلوب مابيتكررش في الـ body.
+- دوال الإرسال: `SendSuccess(C, Data, Message?, Status?, Meta?)`&lrm;، `SendCreated`، `SendAccepted`، `SendPaginated(C, Items, Meta, Message?)`&lrm;، `SendCursorPaginated`، `SendNoContent`، و `SendError(C, Status, Code, Message, Details?)`&lrm;.
+- الـ `Validate(Target, Schema)`&lrm; بيفحص `json` أو `query` أو `param` أو `header` أو `cookie` أو `form` على zod schema، وبيسلّم القيمة بعد الـ parse لـ `C.req.valid(Target)`&lrm;. الـ input الغلط بيرجّع &lrm;`400 VALIDATION_FAILED` بالرسالة `Invalid request <target>`&lrm;؛ والـ body اللي مش JSON بيرجّع &lrm;`400 BAD_REQUEST`. الـ schema ممكن يكون فيه فحوصات asynchronous.
+- الـ `CreateHealthRoute(Checks, { Path, TimeoutMs, Service, Logger })`&lrm; بيقدّم `GET /health`. لو كل الـ checks نجحت بيرجّع `200` ومعاه &lrm;`{ Status: "ok", Service, Checks: [{ Name, Ok, LatencyMs }] }`&lrm;. أي فشل بيرجّع &lrm;`503 SERVICE_UNAVAILABLE` مع `Retry-After` ونفس القايمة كتفاصيل؛ نص الفشل بيروح للـ log مش للرد. الـ route من غير authentication وبيشغّل كل الـ checks مع كل request: خلّيه برّه الشبكة العامة، أو ركّبه ورا middleware بتاعك.
+- الـ `CreateServiceAuth(Options)`&lrm; بيرجّع `RequireServiceClient(...Scopes)`&lrm;. بيقرا `Authorization: Bearer <key>`&lrm; أو `X-Api-Key`، بيطبّق القواعد اللي في [مصادقة الخدمات بمفتاح](#service-key-authentication)، وبيخزّن الـ client عشان `GetServiceClient(C)`&lrm;.
 
 ## توثيق الـ API: HonoOpenApi
 
@@ -332,9 +332,9 @@ App.post("/orders", describeRoute({ summary: "Create an order", security: SERVIC
 MountApiDocs(App, { Title: "Orders", Version: "1.0.0", ServerUrls: ["https://api.example.com"] });
 ```
 
-الـ `Validate` ده بيتصرف زي اللي في `/Hono`، وبيضيف الـ schema لمستند الـ OpenAPI كمان؛ وبيقبل أي Standard Schema. `MountApiDocs` بيقدّم المستند على `/openapi.json` وصفحة reference على `/docs` (`SpecPath` و `DocsPath`)، ومعلن فيهم الـ security schemes الاتنين بتوع مفتاح الخدمة. ناديه بعد تسجيل الـ routes وقبل أول request. في تطبيق معمول بـ `basePath`، المسارين بيتقدّموا تحت الـ base path والصفحة بتشاور على المستند هناك.
+الـ `Validate` ده بيتصرف زي اللي في &lrm;`/Hono`، وبيضيف الـ schema لمستند الـ OpenAPI كمان؛ وبيقبل أي Standard Schema. `MountApiDocs` بيقدّم المستند على &lrm;`/openapi.json` وصفحة reference على &lrm;`/docs` (`SpecPath` و `DocsPath`)، ومعلن فيهم الـ security schemes الاتنين بتوع مفتاح الخدمة. ناديه بعد تسجيل الـ routes وقبل أول request. في تطبيق معمول بـ `basePath`، المسارين بيتقدّموا تحت الـ base path والصفحة بتشاور على المستند هناك.
 
-ده entry point لوحده لأن الـ package بتاع صفحة الـ reference هو ES module محتاج Node.js 22؛ `/Hono` لوحده بيشتغل من Node.js 20.3.
+ده entry point لوحده لأن الـ package بتاع صفحة الـ reference هو ES module محتاج Node.js 22؛ &lrm;`/Hono` لوحده بيشتغل من Node.js 20.3.
 
 ## الـ adapter بتاع PostgreSQL: Postgres
 
@@ -354,11 +354,11 @@ const { Key } = await Store.Register({ Name: "Storefront", Slug: "storefront", S
 OnShutdown("Database", Database.Close, SHUTDOWN_ORDER.CONNECTIONS);
 ```
 
-- الـ `CreateDatabase(Url, Options)` بيرجّع `{ Db, Pool, Close, Ping }`: قاعدة Drizzle على `pg` pool. `Ping` بيرجّع `false` لما قاعدة البيانات ماتردّش وبيكتب السبب في الـ `Logger`. الافتراضي: 10 connections، 5 ثواني connect timeout، 30 ثانية idle timeout. الـ TLS بيحدده `pg` من `sslmode` اللي في الـ URL، والـ package ده مابيضيفش عليه حاجة. مع `pg` 8: `require` و `prefer` و `verify-ca` و `verify-full` كلهم بيشفّروا وبيتحققوا من شهادة السيرفر، و `no-verify` بيشفّر من غير تحقق، و `disable` أو غياب `sslmode` بيتصل من غير TLS.
-- الـ `BaseColumns` هي `Id` (UUID v7 بيولّده التطبيق، فالـ ids بتترتب بوقت الإنشاء)، و `CreatedAt` و `UpdatedAt` (`timestamptz`؛ والـ `UpdatedAt` بيحدّثه Drizzle مع كل update)، و `IsDeleted`. `NewId()` بيرجّع نفس نوع الـ id.
-- الـ `CreateServiceClientsTable(TableName = "ServiceClients")` تعريف جدول مش migration: ضيفه للـ schema بتاعك وسيب أداة الـ migrations تولّد الجدول.
-- الـ `CreateServiceClientStore(Db, Table, { TouchIntervalMs, Logger })` بينفّذ `IServiceClientStore`. `Register` بيرجّع المفتاح مرة واحدة. `FindByKeyHash` بيتخطى الصفوف المحذوفة soft delete، بيرجّع الـ client المتعطّل كـ inactive، وبيحدّث `LastUsedAt` في الخلفية مرة واحدة على الأكثر كل `TouchIntervalMs` (60 ثانية؛ و `0` بيقفلها) لكل client في كل process.
-- الـ `CreateTestDatabase(Name, { MigrationsFolder, Extensions, Schema })` للاختبارات بس: بيمسح أي قاعدة بالاسم ده على `TEST_DATABASE_URL_BASE` (الافتراضي `postgresql://postgres:postgres@localhost:5432`)، يعملها من جديد، يشغّل الـ migrations، ويرجّع نفس الـ handle ومعاه `Reset()` (بيفضّي كل جدول في `public`) و `Drop()`.
+- الـ `CreateDatabase(Url, Options)`&lrm; بيرجّع &lrm;`{ Db, Pool, Close, Ping }`&lrm;: قاعدة Drizzle على `pg` pool. `Ping` بيرجّع `false` لما قاعدة البيانات ماتردّش وبيكتب السبب في الـ `Logger`. الافتراضي: 10 connections، 5 ثواني connect timeout، 30 ثانية idle timeout. الـ TLS بيحدده `pg` من `sslmode` اللي في الـ URL، والـ package ده مابيضيفش عليه حاجة. مع `pg` 8: `require` و `prefer` و `verify-ca` و `verify-full` كلهم بيشفّروا وبيتحققوا من شهادة السيرفر، و `no-verify` بيشفّر من غير تحقق، و `disable` أو غياب `sslmode` بيتصل من غير TLS.
+- الـ `BaseColumns` هي `Id` (UUID v7 بيولّده التطبيق، فالـ ids بتترتب بوقت الإنشاء)، و `CreatedAt` و `UpdatedAt` (`timestamptz`؛ والـ `UpdatedAt` بيحدّثه Drizzle مع كل update)، و `IsDeleted`. `NewId()`&lrm; بيرجّع نفس نوع الـ id.
+- الـ `CreateServiceClientsTable(TableName = "ServiceClients")`&lrm; تعريف جدول مش migration: ضيفه للـ schema بتاعك وسيب أداة الـ migrations تولّد الجدول.
+- الـ `CreateServiceClientStore(Db, Table, { TouchIntervalMs, Logger })`&lrm; بينفّذ `IServiceClientStore`. `Register` بيرجّع المفتاح مرة واحدة. `FindByKeyHash` بيتخطى الصفوف المحذوفة soft delete، بيرجّع الـ client المتعطّل كـ inactive، وبيحدّث `LastUsedAt` في الخلفية مرة واحدة على الأكثر كل `TouchIntervalMs` (60 ثانية؛ و `0` بيقفلها) لكل client في كل process.
+- الـ `CreateTestDatabase(Name, { MigrationsFolder, Extensions, Schema })`&lrm; للاختبارات بس: بيمسح أي قاعدة بالاسم ده على `TEST_DATABASE_URL_BASE` (الافتراضي `postgresql://postgres:postgres@localhost:5432`)، يعملها من جديد، يشغّل الـ migrations، ويرجّع نفس الـ handle ومعاه `Reset()`&lrm; (بيفضّي كل جدول في `public`) و `Drop()`&lrm;.
 
 ## أدوات Redis
 
@@ -428,23 +428,23 @@ bun run smoke:postgres
 - فولدر `Tests/Suites` فيه suite-ين معمولين يتشغّلوا على كل adapter: `Contract.Suite` (الـ HTTP contract، وبيتشغّل على Hono دلوقتي) و `Store.Suite` (الـ service client store، وبيتشغّل على PostgreSQL دلوقتي). أي adapter جديد بيبقى خلص لما الـ suite المقابل ينجح عليه.
 - الـ `build` بيحوّل `Src` لـ `dist` كـ CommonJS، بيضيف ملف دخول ESM لكل entry point، وبيكتب نسخة ESM من كل ملف declarations عشان مشروع بـ `nodenext` يحلّ types الـ peers بنفس طريقة الكود بتاعه.
 - الـ `smoke` بيحمّل كل entry point من `dist` بـ `require` وبـ `import`، بيتأكد إنهم بيطلّعوا نفس الـ objects، وبيشغّل الـ Hono adapter من الاتنين.
-- الـ `smoke:consumer` بيعمل pack للـ package، يثبّته مع الـ peers في فولدر فاضي، يعيد الـ smoke test هناك، ويعمل type-check لملف consumer مع الـ declarations بتاعة الـ package تحت 6 إعدادات module في TypeScript. `--peers "hono@^5,@scalar/hono-api-reference@^0.12.0"` بيعيده بإصدارات تانية من الـ peers؛ والـ CI بيعمل كده مع Hono 5.
+- الـ `smoke:consumer` بيعمل pack للـ package، يثبّته مع الـ peers في فولدر فاضي، يعيد الـ smoke test هناك، ويعمل type-check لملف consumer مع الـ declarations بتاعة الـ package تحت 6 إعدادات module في TypeScript. &lrm;`--peers "hono@^5,@scalar/hono-api-reference@^0.12.0"`&lrm; بيعيده بإصدارات تانية من الـ peers؛ والـ CI بيعمل كده مع Hono 5.
 - الـ `smoke:postgres` بيحمّل الـ package المبني كـ ES module، جنب `drizzle-orm` و `hono` بتوع التطبيق نفسه، وبيشغّل queries على قاعدة بيانات حقيقية. محتاج `TEST_DATABASE_URL_BASE`.
-- الـ `check:core` بيفشل لو فولدر من الـ core (`Env`، `Logger`، `Lifecycle`، `Crypto`، `Errors`، `Http`، `Stores`) استورد حاجة غير `node:` modules أو `zod` أو `pino` أو `pino-pretty`، أو لو adapter استورد package غير الـ peer بتاعه.
+- الـ `check:core` بيفشل لو فولدر من الـ core (`Env`، `Logger`، `Lifecycle`، `Crypto`، `Errors`، `Http`، `Stores`) استورد حاجة غير `node:`&lrm; modules أو `zod` أو `pino` أو `pino-pretty`، أو لو adapter استورد package غير الـ peer بتاعه.
 
 ## الإصدارات
 
 أي push على `main` بيغيّر `version` في `package.json` بيشغّل الـ Release workflow. الإصدار اللي الـ tag بتاعه موجود بيتخطى، والـ workflow بيطلّع من `main` بس.
 
 1. بيشغّل الفحوصات.
-2. الـ job الأول، بـ token للقراءة بس، بيبني `dist`، يعمل الـ tag `v<version>` على commit شايل الـ build، ويثبّت الـ commit ده كـ dependency.
+2. الـ job الأول، بـ token للقراءة بس، بيبني `dist`، يعمل الـ tag `v<version>`&lrm; على commit شايل الـ build، ويثبّت الـ commit ده كـ dependency.
 3. الـ job التاني، اللي مابيثبّتش أي حاجة، بيفحص الـ tag commit ويرفعه. الـ tag لازم يكون commit واحد فوق الـ commit المنشور، وفيه بس `dist` (ملفات عادية بس)، و `README.md` و `README.en.md` و `CHANGELOG.md` و `LICENSE` زي ما هم في الـ commit المنشور، و `package.json` من غير `scripts` و `devDependencies`.
 4. بيثبّت الـ tag المرفوع من GitHub بـ npm وبـ Bun قبل ما يعلن النجاح.
 
 ## تنظيم الـ source
 
 - فولدر لكل entry point تحت `Src`، وكل واحد فيه `Index.ts`.
-- الـ relative imports بتتكتب بامتداد `.ts`؛ والـ build بيعيد كتابتها.
+- الـ relative imports بتتكتب بامتداد &lrm;`.ts`؛ والـ build بيعيد كتابتها.
 - فولدرات الـ core مابتستوردش framework ولا driver أبداً. أي حاجة بتعمل كده بتعيش في entry point لوحدها، والـ dependency بتاعتها معلنة كـ optional peer.
 - الـ adapter مابيفحصش objects بتاعة peer بـ `instanceof` أبداً: التطبيق ممكن يكون محمّل build تاني من نفس الـ package.
 

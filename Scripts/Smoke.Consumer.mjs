@@ -13,7 +13,8 @@ const Args = process.argv.slice(2);
 const Option = (Name) => (Args.includes(Name) ? (Args[Args.indexOf(Name) + 1] ?? null) : null);
 const Spec = Option("--spec");
 const WITH_BUN = Option("--with") === "bun";
-const BASE_FLAGS = ["--noEmit", "--strict", "--target", "es2022", "--skipLibCheck"];
+const BASE_FLAGS = ["--noEmit", "--strict", "--target", "es2022", "--pretty", "false"];
+const PACKAGE_PATH = `node_modules/${Manifest.name}/`;
 const TYPE_CHECKS = [
   ["Types.Cjs.ts", "--module", "commonjs", "--moduleResolution", "node10", "--esModuleInterop"],
   ["Types.Cjs.ts", "--module", "node16"],
@@ -44,7 +45,8 @@ const PackTarball = () => {
 };
 
 const Target = Spec ?? PackTarball();
-const Peers = [Pinned("zod"), Pinned("ioredis"), Pinned("typescript"), Pinned("@types/node")];
+const PEER_NAMES = Object.keys(Manifest.peerDependencies);
+const Peers = [...PEER_NAMES, "typescript", "@types/node", "@types/pg"].map(Pinned);
 
 writeFileSync(join(Work, "package.json"), JSON.stringify({ name: "backend-kit-consumer", private: true }, null, 2));
 if (WITH_BUN) Run("bun", ["add", Target, ...Peers]);
@@ -61,8 +63,20 @@ copyFileSync(Fixture, join(Work, "Types.Cjs.ts"));
 copyFileSync(Fixture, join(Work, "Types.Esm.mts"));
 const Tsc = join(Work, "node_modules", "typescript", "bin", "tsc");
 for (const [File, ...Flags] of TYPE_CHECKS) {
-  Run(process.execPath, [Tsc, ...BASE_FLAGS, ...Flags, File]);
-  console.log(`types: ${File} ok with ${Flags.join(" ")}`);
+  const Result = spawnSync(process.execPath, [Tsc, ...BASE_FLAGS, ...Flags, File], { cwd: Work, encoding: "utf8" });
+  if (Result.status === null) {
+    console.error(`Failed to run the compiler for ${File}`);
+    process.exit(1);
+  }
+  const Ours = `${Result.stdout}${Result.stderr}`
+    .split("\n")
+    .filter((Line) => Line.includes("error TS") && (Line.startsWith(File) || Line.includes(PACKAGE_PATH)));
+  if (Ours.length > 0) {
+    console.error(Ours.join("\n"));
+    console.error(`Failed: types for ${File} with ${Flags.join(" ")}`);
+    process.exit(1);
+  }
+  console.log(`types: ${File} and the package declarations ok with ${Flags.join(" ")}`);
 }
 
 rmSync(Work, { recursive: true, force: true });

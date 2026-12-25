@@ -9,6 +9,7 @@ const Dist = join(Root, "dist");
 const Require = createRequire(import.meta.url);
 const ESM_ENTRY = 'export * from "./Index.js";\n';
 const TS_SPECIFIER = /(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.{1,2}\/[^"']+)\.ts\2/g;
+const JS_SPECIFIER = /(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.{1,2}\/[^"']+)\.js\2/g;
 
 const ListDeclarations = (Folder) =>
   readdirSync(Folder).flatMap((Name) => {
@@ -28,6 +29,7 @@ for (const File of ListDeclarations(Dist)) {
   const Text = readFileSync(File, "utf8");
   const Rewritten = Text.replace(TS_SPECIFIER, "$1$2$3.js$2");
   if (Rewritten !== Text) writeFileSync(File, Rewritten);
+  writeFileSync(File.replace(/\.d\.ts$/, ".d.mts"), Rewritten.replace(JS_SPECIFIER, "$1$2$3.mjs$2"));
 }
 
 const Manifest = JSON.parse(readFileSync(join(Root, "package.json"), "utf8"));
@@ -39,7 +41,6 @@ for (const Subpath of Object.keys(Manifest.exports)) {
     process.exit(1);
   }
   writeFileSync(join(Folder, "Index.mjs"), ESM_ENTRY);
-  writeFileSync(join(Folder, "Index.d.mts"), ESM_ENTRY);
 }
 
 console.log(`Built ${Object.keys(Manifest.exports).length} entry points`);

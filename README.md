@@ -1,18 +1,39 @@
 # @khaymah/backend-kit
 
-Shared backend building blocks: environment loading, logging, graceful shutdown, crypto helpers, application errors, the HTTP response contract and Redis helpers.
+Shared backend building blocks: environment loading, logging, graceful shutdown, crypto helpers, application errors, the HTTP response contract, service-key authentication, a Hono adapter, a PostgreSQL adapter and Redis helpers.
 
-The core does not depend on a web framework or a database driver. Framework adapters (Hono, Fastify, Nest) and store adapters (PostgreSQL, MariaDB) are separate entry points and are not part of this version yet.
+The core does not depend on a web framework or a database driver. Adapters are separate entry points, each with its own optional peer dependency: Hono and PostgreSQL (Drizzle on `pg`) today; Fastify, Nest and MariaDB are planned.
 
-**Status:** pre-release (`0.1.0-rc`). No installable tag exists yet, and the API may still change.
+**Status:** pre-release (`0.1.0-rc`). The API may still change.
+
+## Install
+
+The package is not on npm. Install a release tag from GitHub; the tag's commit carries the compiled `dist`.
+
+```bash
+npm install "git+https://github.com/Khaymah/backend-kit.git#v0.1.0-rc.1"
+```
+
+```bash
+bun add "github:Khaymah/backend-kit#v0.1.0-rc.1"
+```
 
 ## Requirements
 
 - Node.js 20.3 or newer, or Bun.
 - `zod` 4.3 or newer (peer dependency).
-- `ioredis` 5.10 or newer, or 6, only when you use `/Redis` or `/Testing`.
+- The peer of each adapter you import, and nothing for the ones you do not:
 
-Works from TypeScript and plain JavaScript, with `import` and with `require`. Both load the same compiled code, so `instanceof` checks hold across the two.
+| Entry point | Install as well |
+|---|---|
+| `/Hono` | `hono` 4.12 or newer, or 5. Hono 5 is published as an ES module only and itself requires Node.js 22.12; with it, `/Hono` needs Node.js 22.12 or newer, or Bun |
+| `/HonoOpenApi` | `hono`, `hono-openapi` 1.3 or newer, `@scalar/hono-api-reference` 0.10 or newer, `@standard-schema/spec`. Needs Node.js 22.12 or newer, or Bun. The 0.10 line of `@scalar/hono-api-reference` declares Hono 4 |
+| `/Postgres` | `drizzle-orm` 0.45, `pg` 8.20 or newer |
+| `/Redis`, and `CreateTestRedis` in `/Testing` | `ioredis` 5.10 or newer, or 6 |
+
+Works from TypeScript and plain JavaScript, with `import` and with `require`. Both load the same compiled code, so `instanceof` checks on this package's classes hold across the two.
+
+An adapter loads the CommonJS build of its peer even when your application loads the ES module build of the same package. The adapters do not rely on the class identity of `hono` or `drizzle-orm`, and this combination is tested on Node and on Bun against a real database.
 
 ## Entry points
 
@@ -25,7 +46,11 @@ There is no root export. Import the part you need:
 | `@khaymah/backend-kit/Lifecycle` | `LifecycleManager`, `OnShutdown`, `InstallSignalHandlers`, `CreateInstanceId` |
 | `@khaymah/backend-kit/Crypto` | Encryption, HMAC, hashing, API keys, webhook signatures |
 | `@khaymah/backend-kit/Errors` | `AppError`, its subclasses, `ERROR_CODES` |
-| `@khaymah/backend-kit/Http` | Response bodies, error mapper, validation details, request id, health checks, schemas, HTTP client |
+| `@khaymah/backend-kit/Http` | Response bodies, error mapper, validation details, request id, health checks, service-key authentication, schemas, HTTP client |
+| `@khaymah/backend-kit/Stores` | `IServiceClientStore`, `CreateServiceClientKey` |
+| `@khaymah/backend-kit/Hono` | `RequestId`, `CreateErrorHandler`, `NotFoundHandler`, the `Send…` helpers, `Validate`, `CreateHealthRoute`, `CreateServiceAuth` |
+| `@khaymah/backend-kit/HonoOpenApi` | `Validate` that also documents the route, `MountApiDocs` |
+| `@khaymah/backend-kit/Postgres` | `CreateDatabase`, `RunMigrations`, `BaseColumns`, the service clients table and store, `CreateTestDatabase` |
 | `@khaymah/backend-kit/Redis` | `CreateRedisClient`, `DistributedLock` |
 | `@khaymah/backend-kit/Testing` | `Sleep`, `WaitFor`, `CreateTestRedis` |
 
@@ -58,7 +83,7 @@ Logger.Info("Listening", { Port: 3000 });
 Logger.Child("Invoices").Warn("Retrying", { Attempt: 2 });
 ```
 
-Output is one JSON line per entry with `Level`, `Timestamp`, `Service`, `Module`, `Message` and your context keys. Pretty output is on when `NODE_ENV` is `development`, or when you pass `Pretty: true`. Functions in this package that log take an optional `ILogger` and stay silent without one.
+Output is one JSON line per entry with `Level`, `Timestamp`, `Service`, `Module`, `Message` and your context keys. An `Error` in the context is written as `Name`, `Message`, `Stack`, its `Code` when it has one, and its `Cause` chain up to three levels. For a failed database query (an error that carries `query` and `params`), the statement is logged and the parameter values are not. Pretty output is on when `NODE_ENV` is `development`, or when you pass `Pretty: true`. Functions in this package that log take an optional `ILogger` and stay silent without one.
 
 ## Lifecycle
 
@@ -174,7 +199,7 @@ The mapper does not send anything. It returns `Status`, `Headers` (`X-Request-Id
 | `ZodError` | `400 VALIDATION_FAILED` with one detail per issue |
 | anything else | `500 INTERNAL_ERROR`, message `Internal server error`, no details; the original error goes to the log only |
 
-`MapClientStatusError(Status, Message, Request, Logger)` covers errors a framework raises itself, such as an unknown route (`404 NOT_FOUND`) or an oversized body (`413 PAYLOAD_TOO_LARGE`). A status outside 4xx is answered as `500 INTERNAL_ERROR` with a fixed message, and the original goes to the log.
+`MapClientStatusError(Status, Message, Request, Logger, Carried)` covers errors a framework raises itself, such as an unknown route (`404 NOT_FOUND`) or an oversized body (`413 PAYLOAD_TOO_LARGE`). A `429` gets `Retry-After`. `Carried` lets an adapter pass on the `RetryAfter` and `WwwAuthenticate` values it found on the framework's own error. A status outside 4xx is answered as `500 INTERNAL_ERROR` with a fixed message, and the original goes to the log.
 
 `ResolveRequestId` keeps an incoming id made of 8 to 128 letters, digits, dots, dashes or underscores, and generates a UUID otherwise.
 
@@ -192,6 +217,27 @@ const Results = await RunHealthChecks({ Postgres: () => Pool.query("select 1").t
 
 Each check passes unless it returns `false`, throws, or runs past the timeout. Every result has `Name`, `Ok`, `LatencyMs` and, on failure, `Error`. `Error` can hold a raw driver message with host names and ports: log it, and return it only from an endpoint that is not public.
 
+### Service-key authentication
+
+```ts
+import { CreateServiceAuthenticator } from "@khaymah/backend-kit/Http";
+
+const Authenticate = CreateServiceAuthenticator({ LookupByKeyHash: Store.FindByKeyHash, Logger });
+const Client = await Authenticate({ Authorization: Headers.authorization, ApiKey: Headers["x-api-key"] }, ["orders:write"], Path);
+```
+
+The key is read from `Authorization: Bearer <key>` first, then from the API key header. It is hashed with SHA-256 before the lookup, and only its first 12 characters are ever logged. A granted scope matches a required one when it is equal to it, is `*`, or is a namespace wildcard such as `orders:*`.
+
+| Case | Thrown |
+|---|---|
+| No key | `401 AUTH_REQUIRED`, details `[{ Reason: "MISSING_KEY" }]` |
+| Key with a shape no key can have, or unknown | `401 AUTH_INVALID`, details `[{ Reason: "INVALID_KEY" }]` |
+| Key of a deactivated client | `401 AUTH_INVALID`, details `[{ Reason: "INACTIVE_KEY" }]` |
+| A required scope is missing | `403 FORBIDDEN`, details `[{ MissingScopes: [...] }]` |
+| The lookup itself failed | `503 SERVICE_UNAVAILABLE` |
+
+This function is framework-neutral. `/Hono` wraps it as a middleware.
+
 ### HTTP client
 
 ```ts
@@ -203,6 +249,100 @@ const Rates = await FetchJsonWithRetry(Url, { headers: { Authorization: `Bearer 
 Defaults: 10 second timeout per attempt, 2 retries, exponential backoff with jitter, retry on `408`, `429`, `500`, `502`, `503`, `504`, and `Retry-After` is honoured up to `MaxBackoffMs` (10 seconds by default). Failures throw `UpstreamError`, including a success status whose body could not be read.
 
 Retries apply to every method, `POST` included. For a request that must not run twice, pass `Retries: 0` or send an idempotency key.
+
+## Stores
+
+```ts
+import { CreateServiceClientKey } from "@khaymah/backend-kit/Stores";
+import type { IServiceClientStore } from "@khaymah/backend-kit/Stores";
+```
+
+`IServiceClientStore` is what service-key authentication needs from a database: `FindByKeyHash(KeyHash)` and `Register(Input)`. `/Postgres` implements it; an implementation for another database only has to satisfy the same interface. `CreateServiceClientKey(Prefix = "psk")` returns `{ Key, KeyHash, KeyPrefix }` for an implementation to store: the key is shown to its owner once, and only the hash and the 12-character prefix are kept.
+
+## Hono
+
+```ts
+import { Hono } from "hono";
+import {
+  CreateErrorHandler,
+  CreateHealthRoute,
+  CreateServiceAuth,
+  GetServiceClient,
+  NotFoundHandler,
+  RequestId,
+  SendCreated,
+  SendPaginated,
+  Validate,
+} from "@khaymah/backend-kit/Hono";
+import type { TServiceAuthEnv } from "@khaymah/backend-kit/Hono";
+import { PaginationQuerySchema } from "@khaymah/backend-kit/Http";
+
+const RequireServiceClient = CreateServiceAuth({ LookupByKeyHash: Store.FindByKeyHash, Logger });
+
+const App = new Hono<TServiceAuthEnv>();
+App.use("*", RequestId());
+App.onError(CreateErrorHandler(Logger));
+App.notFound(NotFoundHandler);
+App.route("/", CreateHealthRoute({ Postgres: Database.Ping }, { Service: "Orders", Logger }));
+
+App.post("/orders", RequireServiceClient("orders:write"), Validate("json", OrderSchema), async (C) => {
+  const Order = await CreateOrder(C.req.valid("json"), GetServiceClient(C).Id);
+  return SendCreated(C, Order);
+});
+
+App.get("/orders", RequireServiceClient("orders:read"), Validate("query", PaginationQuerySchema), async (C) => {
+  const { Page, Limit } = C.req.valid("query");
+  const { Rows, Total } = await ListOrders(Page, Limit);
+  return SendPaginated(C, Rows, { Page, Limit, Total });
+});
+```
+
+- `RequestId()` resolves the request id once, exposes it through `GetRequestId(C)` and sets `X-Request-Id` on every response. Error responses get an id and the header even without it. It also wraps a thrown value that is not an `Error` in one, so the error handler answers it; Hono does not hand such a value to `onError` by itself.
+- `CreateErrorHandler(Logger)` answers every thrown `Error` with the error contract: an `AppError`, a `ZodError`, Hono's own `HTTPException`, and any other error. For an `HTTPException`, a 4xx keeps its status and message, `Retry-After` and `WWW-Authenticate` on the exception's response are kept, a `429` without a hint gets `Retry-After: 5`, and any other status becomes `500 INTERNAL_ERROR`.
+- `NotFoundHandler` answers an unknown route with `404 NOT_FOUND` and the message `Route not found`. The requested path is not repeated in the body.
+- Senders: `SendSuccess(C, Data, Message?, Status?, Meta?)`, `SendCreated`, `SendAccepted`, `SendPaginated(C, Items, Meta, Message?)`, `SendCursorPaginated`, `SendNoContent` and `SendError(C, Status, Code, Message, Details?)`.
+- `Validate(Target, Schema)` checks `json`, `query`, `param`, `header`, `cookie` or `form` against a zod schema and hands the parsed value to `C.req.valid(Target)`. Invalid input is `400 VALIDATION_FAILED` with the message `Invalid request <target>`; a body that is not JSON is `400 BAD_REQUEST`. The schema may contain asynchronous checks.
+- `CreateHealthRoute(Checks, { Path, TimeoutMs, Service, Logger })` serves `GET /health`. All checks passing gives `200` with `{ Status: "ok", Service, Checks: [{ Name, Ok, LatencyMs }] }`. Any failure gives `503 SERVICE_UNAVAILABLE` with `Retry-After` and the same list as details; the failure text goes to the log, not to the response.
+- `CreateServiceAuth(Options)` returns `RequireServiceClient(...Scopes)`. It reads `Authorization: Bearer <key>` or `X-Api-Key`, applies the rules in [Service-key authentication](#service-key-authentication) and stores the client for `GetServiceClient(C)`.
+
+## HonoOpenApi
+
+```ts
+import { describeRoute } from "hono-openapi";
+import { MountApiDocs, SERVICE_KEY_SECURITY, Validate } from "@khaymah/backend-kit/HonoOpenApi";
+
+App.post("/orders", describeRoute({ summary: "Create an order", security: SERVICE_KEY_SECURITY }), Validate("json", OrderSchema), Handler);
+
+MountApiDocs(App, { Title: "Orders", Version: "1.0.0", ServerUrls: ["https://api.example.com"] });
+```
+
+This `Validate` behaves like the one in `/Hono` and also adds the schema to the OpenAPI document; it accepts any Standard Schema. `MountApiDocs` serves the document at `/openapi.json` and a reference page at `/docs` (`SpecPath`, `DocsPath`), with the two service-key security schemes declared. Call it after the routes are registered and before the first request. On an application created with `basePath`, both paths are served under the base path and the page points at the document there.
+
+It is a separate entry point because its reference page package is an ES module that needs Node.js 22; `/Hono` alone works from Node.js 20.3.
+
+## Postgres
+
+```ts
+import { pgTable, varchar } from "drizzle-orm/pg-core";
+import { BaseColumns, CreateDatabase, CreateServiceClientStore, CreateServiceClientsTable, RunMigrations } from "@khaymah/backend-kit/Postgres";
+
+export const ServiceClients = CreateServiceClientsTable();
+export const Orders = pgTable("Orders", { ...BaseColumns, Number: varchar("Number", { length: 32 }).notNull() });
+
+const Database = CreateDatabase(Env.DATABASE_URL, { Schema: { ServiceClients, Orders }, ApplicationName: "orders", Logger });
+await RunMigrations(Database.Db, "./Migrations");
+
+const Store = CreateServiceClientStore(Database.Db, ServiceClients, { Logger });
+const { Key } = await Store.Register({ Name: "Storefront", Slug: "storefront", Scopes: ["orders:*"] });
+
+OnShutdown("Database", Database.Close, SHUTDOWN_ORDER.CONNECTIONS);
+```
+
+- `CreateDatabase(Url, Options)` returns `{ Db, Pool, Close, Ping }`: a Drizzle database on a `pg` pool. `Ping` returns `false` when the database does not answer and writes the reason to `Logger`. Defaults: 10 connections, 5 second connect timeout, 30 second idle timeout. TLS is decided by `pg` from `sslmode` in the URL, and this package adds nothing to it. With `pg` 8, `require`, `prefer`, `verify-ca` and `verify-full` all encrypt and verify the server certificate, `no-verify` encrypts without verifying it, and `disable` or no `sslmode` connects without TLS.
+- `BaseColumns` are `Id` (a UUID v7 generated by the application, so ids sort by creation time), `CreatedAt` and `UpdatedAt` (`timestamptz`; `UpdatedAt` is refreshed by Drizzle on update) and `IsDeleted`. `NewId()` returns the same kind of id.
+- `CreateServiceClientsTable(TableName = "ServiceClients")` is a table definition, not a migration: add it to your schema and let your migration tool generate the table.
+- `CreateServiceClientStore(Db, Table, { TouchIntervalMs, Logger })` implements `IServiceClientStore`. `Register` returns the key once. `FindByKeyHash` skips soft-deleted rows, returns a deactivated client as inactive, and refreshes `LastUsedAt` in the background at most once per `TouchIntervalMs` (60 seconds; `0` turns it off) for each client in each process.
+- `CreateTestDatabase(Name, { MigrationsFolder, Extensions, Schema })` is for tests only: it drops any database with that name on `TEST_DATABASE_URL_BASE` (default `postgresql://postgres:postgres@localhost:5432`), creates it again, runs the migrations, and returns the same handle plus `Reset()` (empties every table in `public`) and `Drop()`.
 
 ## Redis
 
@@ -264,17 +404,28 @@ bun run smoke
 bun run smoke:consumer
 ```
 
-- Tests run on Bun. Integration tests need Redis at `TEST_REDIS_URL`; `bun run test:unit` needs nothing.
-- `build` compiles `Src` to `dist` as CommonJS and adds an ESM entry file per entry point.
-- `smoke` loads every entry point from `dist` with `require` and `import` and checks they expose the same objects.
-- `smoke:consumer` packs the package, installs it into an empty folder, repeats the smoke test there and type-checks a consumer file under six TypeScript module settings.
-- `check:core` fails when `Env`, `Logger`, `Lifecycle`, `Crypto`, `Errors` or `Http` import anything other than `node:` modules, `zod`, `pino` or `pino-pretty`.
+```bash
+bun run smoke:postgres
+```
+
+- Tests run on Bun. Integration tests need Redis at `TEST_REDIS_URL` and a PostgreSQL server at `TEST_DATABASE_URL_BASE` whose role may create databases; `bun run test:unit` needs neither.
+- `Tests/Suites` holds two suites meant to run against every adapter: `Contract.Suite` (the HTTP contract, run on Hono today) and `Store.Suite` (the service client store, run on PostgreSQL today). A new adapter is done when the matching suite passes on it.
+- `build` compiles `Src` to `dist` as CommonJS, adds an ESM entry file per entry point, and writes an ESM copy of every declaration file so a project using `nodenext` resolves the peers' types the same way its own code does.
+- `smoke` loads every entry point from `dist` with `require` and `import`, checks they expose the same objects, and drives the Hono adapter through both.
+- `smoke:consumer` packs the package, installs it with its peers into an empty folder, repeats the smoke test there and type-checks a consumer file, together with the package's own declarations, under six TypeScript module settings.
+- `smoke:postgres` loads the built package as an ES module, next to the application's own `drizzle-orm` and `hono`, and runs queries on a real database. It needs `TEST_DATABASE_URL_BASE`.
+- `check:core` fails when a core folder (`Env`, `Logger`, `Lifecycle`, `Crypto`, `Errors`, `Http`, `Stores`) imports anything other than `node:` modules, `zod`, `pino` or `pino-pretty`, or when an adapter imports a package other than its own peer.
+
+## Releases
+
+A push to `main` that changes `version` in `package.json` runs the Release workflow: it runs the checks, builds `dist`, creates the tag `v<version>` on a commit that carries the build, and installs that tag from GitHub with npm and with Bun before it reports success. A version whose tag exists is skipped.
 
 ## Source layout
 
 - One folder per entry point under `Src`, each with an `Index.ts`.
 - Relative imports carry the `.ts` extension; the build rewrites them.
 - Core folders never import a framework or a driver. Anything that does lives in its own entry point with the dependency declared as an optional peer.
+- An adapter never checks a peer's objects with `instanceof`: the application may have loaded another build of the same package.
 
 ## License
 

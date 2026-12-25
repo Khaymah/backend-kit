@@ -29,10 +29,22 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
 
     env:
       NODE_ENV: test
       TEST_REDIS_URL: redis://localhost:6379
+      TEST_DATABASE_URL_BASE: postgresql://postgres:postgres@localhost:5432
 
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +75,12 @@ jobs:
       - name: Smoke test on Bun
         run: bun Scripts/Smoke.Dist.cjs && bun Scripts/Smoke.Dist.mjs
 
+      - name: Built package against PostgreSQL, loaded as an ES module on Node and on Bun
+        run: node Scripts/Smoke.Postgres.mjs && bun Scripts/Smoke.Postgres.mjs
+
+      - name: Hono adapter and contract suite on Hono 5
+        run: bun add --no-save hono@^5 && bun test --timeout 30000 Tests/Unit/Hono.unit.test.ts Tests/Unit/Service.Auth.unit.test.ts
+
   node:
     name: Node ${{ matrix.node }} (build, require and import)
     runs-on: ubuntu-latest
@@ -71,7 +89,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22, 24]
+        node: ["20.3.0", 20, 22, 24]
 
     steps:
       - uses: actions/checkout@v4

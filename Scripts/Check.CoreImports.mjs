@@ -4,8 +4,23 @@ import { fileURLToPath } from "node:url";
 
 const Root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const Source = join(Root, "Src");
-const CORE_FOLDERS = ["Env", "Logger", "Lifecycle", "Crypto", "Errors", "Http"];
-const ALLOWED_PACKAGES = new Set(["zod", "pino", "pino-pretty"]);
+const CORE_FOLDERS = ["Env", "Logger", "Lifecycle", "Crypto", "Errors", "Http", "Stores"];
+const CORE_PACKAGES = ["zod", "pino", "pino-pretty"];
+const ADAPTERS = {
+  Hono: { Packages: ["hono"], Folders: [] },
+  HonoOpenApi: { Packages: ["hono", "hono-openapi", "@scalar/hono-api-reference", "@standard-schema/spec"], Folders: [] },
+  Postgres: { Packages: ["drizzle-orm", "pg", "uuidv7"], Folders: [] },
+  Redis: { Packages: ["ioredis"], Folders: [] },
+};
+const RULES = {
+  ...Object.fromEntries(CORE_FOLDERS.map((Folder) => [Folder, { Packages: CORE_PACKAGES, Folders: CORE_FOLDERS }])),
+  ...Object.fromEntries(
+    Object.entries(ADAPTERS).map(([Folder, Rule]) => [
+      Folder,
+      { Packages: [...CORE_PACKAGES, ...Rule.Packages], Folders: [...CORE_FOLDERS, Folder, ...Rule.Folders] },
+    ]),
+  ),
+};
 const IMPORT_PATTERN = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
 
 const ListFiles = (Folder) =>
@@ -20,7 +35,7 @@ const PackageName = (Specifier) =>
 
 const Violations = [];
 
-for (const Folder of CORE_FOLDERS) {
+for (const [Folder, Rule] of Object.entries(RULES)) {
   for (const File of ListFiles(join(Source, Folder))) {
     const Text = readFileSync(File, "utf8");
     for (const Match of Text.matchAll(IMPORT_PATTERN)) {
@@ -28,13 +43,13 @@ for (const Folder of CORE_FOLDERS) {
       if (Specifier.startsWith("node:")) continue;
       if (Specifier.startsWith(".")) {
         const TargetFolder = relative(Source, join(dirname(File), Specifier)).split(/[\\/]/)[0];
-        if (!CORE_FOLDERS.includes(TargetFolder)) {
-          Violations.push(`${relative(Root, File)} imports ${Specifier}, which is outside the core`);
+        if (!Rule.Folders.includes(TargetFolder)) {
+          Violations.push(`${relative(Root, File)} imports ${Specifier}, which ${Folder} may not reach into`);
         }
         continue;
       }
-      if (!ALLOWED_PACKAGES.has(PackageName(Specifier))) {
-        Violations.push(`${relative(Root, File)} imports ${Specifier}, which the core may not depend on`);
+      if (!Rule.Packages.includes(PackageName(Specifier))) {
+        Violations.push(`${relative(Root, File)} imports ${Specifier}, which ${Folder} may not depend on`);
       }
     }
   }
@@ -45,4 +60,4 @@ if (Violations.length > 0) {
   process.exit(1);
 }
 
-console.log(`Core import check passed for ${CORE_FOLDERS.length} folders`);
+console.log(`Import check passed: ${CORE_FOLDERS.length} core folders, ${Object.keys(ADAPTERS).length} adapters`);

@@ -1,8 +1,8 @@
 {
   "name": "@khaymah/backend-kit",
-  "version": "0.1.0-rc.0",
+  "version": "0.1.0-rc.1",
   "private": true,
-  "description": "Framework-neutral backend core: env, logging, lifecycle, crypto, errors, HTTP contract and Redis helpers.",
+  "description": "Framework-neutral backend core with Hono and PostgreSQL adapters: env, logging, lifecycle, crypto, errors, HTTP contract, service auth and Redis helpers.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -77,6 +77,46 @@
         "default": "./dist/Http/Index.js"
       }
     },
+    "./Stores": {
+      "import": {
+        "types": "./dist/Stores/Index.d.mts",
+        "default": "./dist/Stores/Index.mjs"
+      },
+      "require": {
+        "types": "./dist/Stores/Index.d.ts",
+        "default": "./dist/Stores/Index.js"
+      }
+    },
+    "./Hono": {
+      "import": {
+        "types": "./dist/Hono/Index.d.mts",
+        "default": "./dist/Hono/Index.mjs"
+      },
+      "require": {
+        "types": "./dist/Hono/Index.d.ts",
+        "default": "./dist/Hono/Index.js"
+      }
+    },
+    "./HonoOpenApi": {
+      "import": {
+        "types": "./dist/HonoOpenApi/Index.d.mts",
+        "default": "./dist/HonoOpenApi/Index.mjs"
+      },
+      "require": {
+        "types": "./dist/HonoOpenApi/Index.d.ts",
+        "default": "./dist/HonoOpenApi/Index.js"
+      }
+    },
+    "./Postgres": {
+      "import": {
+        "types": "./dist/Postgres/Index.d.mts",
+        "default": "./dist/Postgres/Index.mjs"
+      },
+      "require": {
+        "types": "./dist/Postgres/Index.d.ts",
+        "default": "./dist/Postgres/Index.js"
+      }
+    },
     "./Redis": {
       "import": {
         "types": "./dist/Redis/Index.d.mts",
@@ -112,18 +152,44 @@
     "test:unit": "bun test --timeout 30000 Tests/Unit",
     "build": "node Scripts/Build.mjs",
     "smoke": "node Scripts/Smoke.Dist.cjs && node Scripts/Smoke.Dist.mjs",
+    "smoke:postgres": "node Scripts/Smoke.Postgres.mjs",
     "smoke:consumer": "node Scripts/Smoke.Consumer.mjs"
   },
   "dependencies": {
     "pino": "^10.3.1",
-    "pino-pretty": "^13.1.3"
+    "pino-pretty": "^13.1.3",
+    "uuidv7": "^1.1.0"
   },
   "peerDependencies": {
+    "@scalar/hono-api-reference": "^0.10.0",
+    "@standard-schema/spec": "^1.0.0",
+    "drizzle-orm": "^0.45.0",
+    "hono": "^4.12.0 || ^5.0.0",
+    "hono-openapi": "^1.3.0",
     "ioredis": "^5.10.0 || ^6.0.0",
+    "pg": "^8.20.0",
     "zod": "^4.3.0"
   },
   "peerDependenciesMeta": {
+    "@scalar/hono-api-reference": {
+      "optional": true
+    },
+    "@standard-schema/spec": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "hono": {
+      "optional": true
+    },
+    "hono-openapi": {
+      "optional": true
+    },
     "ioredis": {
+      "optional": true
+    },
+    "pg": {
       "optional": true
     }
   },
@@ -139,7 +205,6 @@
     "ioredis": "^5.10.0",
     "pg": "^8.20.0",
     "typescript": "^5.9.3",
-    "uuidv7": "^1.1.0",
     "zod": "^4.6.7"
   }
 }

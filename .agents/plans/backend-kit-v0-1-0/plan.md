@@ -16,10 +16,10 @@ Acceptance: typecheck, tests, build and dist smoke test pass on Bun and Node 20,
 
 ## Phase 2: M1 Hono and Postgres
 Acceptance: contract and store suites pass, the Bun pilot project's tests pass on an rc tag
-- [ ] Release workflow: build `dist` and create the tag that carries it; install from that tag verified
-- [ ] `/Stores` interfaces and `Store.Suite`
-- [ ] `/Hono` adapter (error handler, senders, validation, health route, request id) and `Contract.Suite`
-- [ ] `/Postgres` (Drizzle and `pg`): base columns, service auth, the moved service-key test
+- [x] Release workflow: build `dist` and create the tag that carries it; install from that tag verified
+- [x] `/Stores` interfaces and `Store.Suite`
+- [x] `/Hono` adapter (error handler, senders, validation, health route, request id) and `Contract.Suite`
+- [x] `/Postgres` (Drizzle and `pg`): base columns, service auth, the moved service-key test
 - [ ] Pilot on one Bun project and one Node JS project with an rc tag
 
 ## Phase 3: M2 MariaDb
@@ -52,4 +52,12 @@ Decisions, blockers and anything the next session must know.
 - `ioredis` 6 was checked once by hand (typecheck and the full suite on 6.2.0); CI runs the 5.x line only.
 - `zod` 4.3.0 (the peer floor) was checked once by hand: typecheck and the unit tests.
 - Review fixes applied in M0: upstream details removed from responses, `Retry-After` default of 5 seconds on 429 and 503, validation details rebuilt per item, success status with an unreadable body is a failure in the HTTP client, `engines.node >= 20.3.0`.
+- M1 code is released as tag `v0.1.0-rc.1` (2026-12-25). CI and Release passed on GitHub: 144 tests with Redis and PostgreSQL, Node 20.3.0, 20, 22 and 24, Bun, and the tag installed with npm and with Bun.
+- The pilot is the only open M1 item. It changes other repositories, so it waits for the owner's approval of the scope table.
+- Deviations from the approved structure, all in the M1 report: `/HonoOpenApi` is its own entry point; the suites live in `Tests/Suites` and are not shipped; `CreateTestDatabase` is in `/Postgres`; `ResolvePoolSsl` was dropped; the health route returns `SERVICE_UNAVAILABLE` without the failure text; the unknown-route message does not repeat the path.
+- Under ES modules the adapters run on the CommonJS build of `hono` 4 and `drizzle-orm` while the application runs on the ES module build. Verified by `Scripts/Smoke.Postgres.mjs` on Node and Bun. Never use `instanceof` on a peer's class in an adapter.
+- Hono 5 is an ES module package that needs Node.js 22.12. `/Hono` passes the contract suite on it; `/HonoOpenApi` on Hono 5 depends on the reference page package, whose 0.10 line declares Hono 4.
+- `pg` gives `sslmode` in the URL precedence over an explicit `ssl` option. The private project the code came from still carries a `ResolvePoolSsl` that has no effect.
+- A local PostgreSQL role `kit_test` was created in this container for the integration tests; its URL is in `.agents/scratch/test-db.env` (ignored by git).
+- Open after the M1 review: `LastUsedAt` writes also move `UpdatedAt`; a deactivated key is told apart from an unknown one in `Details`.
 - Open: queue entry point, zod 3 projects, webhook header names (`X-Platform-*` are fixed constants), a generic code for a framework `422`, a `ZodError` thrown while parsing internal data is answered as `400`, upstream URL paths appear in retry log lines.

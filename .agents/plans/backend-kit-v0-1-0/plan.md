@@ -26,7 +26,7 @@ Dropped by the owner on 2026-12-25: the pilot on one Bun project and one Node JS
 ## Phase 3: release v0.1.0
 Acceptance: security review done and v0.1.0 tagged
 - [x] Security review of service auth
-- [ ] `CHANGELOG.md` and `README.md` final pass; tag `v0.1.0`
+- [x] `CHANGELOG.md` and `README.md` final pass; tag `v0.1.0`
 
 ## Deferred
 Decided by the owner on 2026-12-25: the package stops at Hono and PostgreSQL. Each of these is written when a new project needs it, and needs its own go-ahead.
@@ -52,6 +52,7 @@ Decisions, blockers and anything the next session must know.
 - Hono 5 is an ES module package that needs Node.js 22.12. CI runs the type check, the adapter tests and the built package on it, with `@scalar/hono-api-reference` 0.12 (the first line that declares Hono 5; 0.11 was checked by hand). A CommonJS TypeScript project can import Hono 5 only with `module: nodenext` or `node20`.
 - `pg` gives `sslmode` in the URL precedence over an explicit `ssl` option, so `ResolvePoolSsl` was not carried over.
 - A local PostgreSQL role `kit_test` was created in this container for the integration tests; its URL is in `.agents/scratch/test-db.env` (ignored by git).
+- Released as tag `v0.1.0` (2026-12-25). CI and Release passed on GitHub: 145 tests with Redis and PostgreSQL, the Hono 5 steps on Bun and on Node 22 and 24, the tag commit checked by the push-only job, and the tag installed with npm and with Bun. No project depends on the package yet.
 - Security review before `v0.1.0` (2026-12-25): no authentication bypass, scope bypass or SQL injection found. Fixed: the release job that held a write token also installed packages (now a read-only build job and a push-only job that checks the tag commit with `Scripts/Release.Verify.mjs`), a tolerance of `NaN` switched the webhook expiry check off, `SafeCompare` matched two empty strings, actions were pinned by tag, and a release could be dispatched from any branch. Documented and left as they are: the webhook signature covers the timestamp and the body and not the event id and type headers, no replay cache, no rate limit in front of service-key authentication, Bearer wins over `X-Api-Key`, an empty scope list accepts any active client, no AAD in the encryption helper, the health route has no authentication.
 - Open for the owner after the security review: `main` has no branch protection and there is no ruleset that stops a `v*` tag from being moved or deleted; signing the webhook event id and type would be a new `v2` signature next to `v1`.
 - Open after the M1 review: `LastUsedAt` writes also move `UpdatedAt`; a deactivated key is told apart from an unknown one in `Details`.

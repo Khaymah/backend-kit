@@ -1,0 +1,10 @@
+import type { Context } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
+import type { TCursorMeta, TPaginationMeta, TResponseMeta } from "../Http/Contract.mjs";
+export declare const SendSuccess: <TData>(C: Context, Data: TData, Message?: string, Status?: ContentfulStatusCode, Meta?: TResponseMeta) => Response;
+export declare const SendCreated: <TData>(C: Context, Data: TData, Message?: string) => Response;
+export declare const SendAccepted: <TData>(C: Context, Data: TData, Message?: string) => Response;
+export declare const SendPaginated: <TItem>(C: Context, Items: TItem[], Meta: TPaginationMeta, Message?: string) => Response;
+export declare const SendCursorPaginated: <TItem>(C: Context, Items: TItem[], Meta: TCursorMeta, Message?: string) => Response;
+export declare const SendNoContent: (C: Context) => Response;
+export declare const SendError: (C: Context, Status: ContentfulStatusCode, Code: string, Message: string, Details?: unknown[]) => Response;

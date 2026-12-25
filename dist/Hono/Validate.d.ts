@@ -1,0 +1,6 @@
+import type { ValidationTargets } from "hono";
+import type { z } from "zod";
+export declare const Validate: <TSchema extends z.ZodType, TTarget extends keyof ValidationTargets>(Target: TTarget, Schema: TSchema) => import("hono").MiddlewareHandler<any, string, {
+    in: { [K in TTarget]: K extends "json" ? z.core.output<TSchema> extends infer T ? T extends z.core.output<TSchema> ? T extends Response | import("hono").TypedResponse<any, any, any> ? never : T : never : never : import("hono/validator").InferInput<z.core.output<TSchema> extends infer T_1 ? T_1 extends z.core.output<TSchema> ? T_1 extends Response | import("hono").TypedResponse<any, any, any> ? never : T_1 : never : never, K, import("hono/types").FormValue>; };
+    out: { [K_1 in TTarget]: z.core.output<TSchema> extends infer T ? T extends z.core.output<TSchema> ? T extends Response | import("hono").TypedResponse<any, any, any> ? never : T : never : never; };
+}, z.core.output<TSchema> extends infer T ? T extends z.core.output<TSchema> ? T extends import("hono").TypedResponse<infer T_1, infer S extends import("hono/utils/http-status").StatusCode, infer F extends string> ? import("hono").TypedResponse<T_1, S, F> : T extends Response ? T : T extends undefined ? never : never : never : never>;

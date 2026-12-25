@@ -2,6 +2,28 @@
 
 All notable changes to this package are recorded here. Versions follow semantic versioning; anything before `0.1.0` is a release candidate and may change without notice.
 
+## 0.1.0
+
+The first release: the neutral core, the Hono adapter and the PostgreSQL adapter. An adapter for another framework or database is added when a project needs it.
+
+### Security
+
+- `InspectWebhookSignature` and `VerifyWebhook` throw `RangeError` for a tolerance that is not a finite number of zero or more, and for a current time that is not finite. `NaN`, which is what `Number(undefined)` gives for a missing setting, used to switch the expiry check off.
+- `SafeCompare` returns `false` when the expected value is empty. Two empty strings used to compare as equal.
+- Release workflow: the build and the install test run in a job with a read-only token, and a separate job that installs nothing checks the tag commit and pushes it: one commit on the released commit, `dist` made of regular files only, the other files unchanged, and no `scripts` in `package.json`. Actions are pinned to commits, the other jobs do not keep the checkout credentials, the npm install of the consumer test runs without lifecycle scripts, and the workflow releases from `main` only.
+
+### Changed
+
+- The peer range of `@scalar/hono-api-reference` is `^0.10.0 || ^0.11.0 || ^0.12.0`. The 0.12 line is the first that declares Hono 5, so `/HonoOpenApi` now installs with npm next to Hono 5.
+- CI runs the type check, the adapter tests and the built package (every entry point, and the PostgreSQL smoke test) with Hono 5 and `@scalar/hono-api-reference` 0.12, on Bun and on Node.js 22 and 24. The 0.11 line was checked by hand and is not in CI.
+- The consumer smoke test takes `--peers` to install other versions of the peers. With an ES-module-only Hono it skips the two TypeScript settings under which a CommonJS file cannot import Hono 5 at all (`node10` resolution and `module: node16`).
+
+### Documentation
+
+- What a webhook signature covers (the timestamp and the body, not the event id and type headers), and that ignoring a repeated delivery is the receiver's job.
+- Service-key authentication: which header wins when a request carries both, what an empty scope list means, and that a rate limit belongs in front of it.
+- The encryption helper does not tie a value to its row, and the health route has no authentication.
+
 ## 0.1.0-rc.1
 
 ### Added

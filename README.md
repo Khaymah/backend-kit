@@ -4,19 +4,21 @@ Shared backend building blocks: environment loading, logging, graceful shutdown,
 
 The core does not depend on a web framework or a database driver. Adapters are separate entry points, each with its own optional peer dependency: Hono and PostgreSQL (Drizzle on `pg`). Another framework or database gets its own entry point when a project needs it.
 
-**Status:** pre-release (`0.1.0-rc`). The API may still change.
+**Status:** `0.1.0`. Until `1.0.0` a minor version may change the API; the changelog names every such change.
 
 ## Install
 
 The package is not on npm. Install a release tag from GitHub; the tag's commit carries the compiled `dist`.
 
 ```bash
-npm install "git+https://github.com/Khaymah/backend-kit.git#v0.1.0-rc.1"
+npm install "git+https://github.com/Khaymah/backend-kit.git#v0.1.0"
 ```
 
 ```bash
-bun add "github:Khaymah/backend-kit#v0.1.0-rc.1"
+bun add "github:Khaymah/backend-kit#v0.1.0"
 ```
+
+The lockfile of npm and of Bun records the commit the tag pointed at, so an install from the lockfile gets the same code even if the tag is moved later. Commit the lockfile.
 
 ## Requirements
 
@@ -26,8 +28,8 @@ bun add "github:Khaymah/backend-kit#v0.1.0-rc.1"
 
 | Entry point | Install as well |
 |---|---|
-| `/Hono` | `hono` 4.12 or newer, or 5. Hono 5 is published as an ES module only and itself requires Node.js 22.12; with it, `/Hono` needs Node.js 22.12 or newer, or Bun |
-| `/HonoOpenApi` | `hono`, `hono-openapi` 1.3 or newer, `@scalar/hono-api-reference` 0.10 or newer, `@standard-schema/spec`. Needs Node.js 22.12 or newer, or Bun. The 0.10 line of `@scalar/hono-api-reference` declares Hono 4 |
+| `/Hono` | `hono` 4.12 or newer, or 5. Hono 5 is published as an ES module only and itself requires Node.js 22.12; with it, `/Hono` needs Node.js 22.12 or newer, or Bun. A TypeScript project that compiles to CommonJS can import Hono 5 with `module: nodenext` (TypeScript 5.8 or newer) or `module: node20` (TypeScript 5.9 or newer), and not with `node16`, `node18` or `node10` resolution; an ES module project is not affected |
+| `/HonoOpenApi` | `hono`, `hono-openapi` 1.3 or newer, `@scalar/hono-api-reference` 0.10, 0.11 or 0.12, `@standard-schema/spec`. Needs Node.js 22.12 or newer, or Bun. With Hono 5 take `@scalar/hono-api-reference` 0.12: the 0.10 and 0.11 lines declare Hono 4 only, and npm refuses to install them next to Hono 5 |
 | `/Postgres` | `drizzle-orm` 0.45, `pg` 8.20 or newer |
 | `/Redis`, and `CreateTestRedis` in `/Testing` | `ioredis` 5.10 or newer, or 6 |
 
@@ -113,9 +115,11 @@ const Header = SignWebhook(Secret, RawBody);
 const Valid = VerifyWebhook([CurrentSecret, PreviousSecret], RawBody, Header);
 ```
 
-- Encryption is AES-256-GCM with a random IV per value; the key is 32 bytes (64 hex characters). `Decrypt` throws `DecryptionError` for a wrong key or altered data.
-- `SafeCompare` compares in constant time.
-- `SignWebhook` produces `t=<unix seconds>,v1=<hmac>` over `<timestamp>.<body>`. `VerifyWebhook` accepts several secrets (for rotation) and rejects signatures older than 300 seconds unless you pass another tolerance. `InspectWebhookSignature` returns the reason for a rejection.
+- Encryption is AES-256-GCM with a random IV per value; the key is 32 bytes (64 hex characters). `Decrypt` throws `DecryptionError` for a wrong key or altered data. The encrypted value is not tied to the row or tenant it was stored for: someone who can write to the database can copy it to another row, and it still decrypts there. Change the key long before 2^32 values have been encrypted with it.
+- `SafeCompare` compares in constant time and returns `false` when the expected value is empty.
+- `SignWebhook` produces `t=<unix seconds>,v1=<hmac>` over `<timestamp>.<body>`. `VerifyWebhook` accepts several secrets (for rotation) and rejects signatures older than 300 seconds unless you pass another tolerance. `InspectWebhookSignature` returns the reason for a rejection. A tolerance that is not a finite number of zero or more throws `RangeError`, so a missing setting cannot switch the expiry check off.
+- The signature covers the timestamp and the body, and nothing else. `BuildWebhookHeaders` also sends `X-Platform-Event-Id` and `X-Platform-Event-Type`, and those two headers are not signed: a receiver reads the event id and type from the signed body and uses the headers only for routing hints and logs.
+- Nothing here remembers a delivery it has already seen. A captured delivery verifies again until its timestamp leaves the tolerance window, so a receiver stores the event id from the body and ignores an id it has already handled.
 - `VerifyMetaSignature` checks an `X-Hub-Signature-256` header (`sha256=<hex>`).
 
 ## Errors
@@ -228,6 +232,10 @@ const Client = await Authenticate({ Authorization: Headers.authorization, ApiKey
 
 The key is read from `Authorization: Bearer <key>` first, then from the API key header. It is hashed with SHA-256 before the lookup, and only its first 12 characters are ever logged. A granted scope matches a required one when it is equal to it, is `*`, or is a namespace wildcard such as `orders:*`.
 
+- When a request carries both headers, only the Bearer value is checked. A proxy that counts or attributes requests by `X-Api-Key` has to read the same header the application reads.
+- An empty list of required scopes accepts every active client: the call authenticates and does not authorize. Do not build the list from configuration that can come back empty.
+- Nothing here limits how often a caller may try. Each unknown key of a valid shape costs one lookup and one warning line, so put a rate limit by IP address in front of it: in the reverse proxy, or in a middleware that runs before this one.
+
 | Case | Thrown |
 |---|---|
 | No key | `401 AUTH_REQUIRED`, details `[{ Reason: "MISSING_KEY" }]` |
@@ -302,7 +310,7 @@ App.get("/orders", RequireServiceClient("orders:read"), Validate("query", Pagina
 - `NotFoundHandler` answers an unknown route with `404 NOT_FOUND` and the message `Route not found`. The requested path is not repeated in the body.
 - Senders: `SendSuccess(C, Data, Message?, Status?, Meta?)`, `SendCreated`, `SendAccepted`, `SendPaginated(C, Items, Meta, Message?)`, `SendCursorPaginated`, `SendNoContent` and `SendError(C, Status, Code, Message, Details?)`.
 - `Validate(Target, Schema)` checks `json`, `query`, `param`, `header`, `cookie` or `form` against a zod schema and hands the parsed value to `C.req.valid(Target)`. Invalid input is `400 VALIDATION_FAILED` with the message `Invalid request <target>`; a body that is not JSON is `400 BAD_REQUEST`. The schema may contain asynchronous checks.
-- `CreateHealthRoute(Checks, { Path, TimeoutMs, Service, Logger })` serves `GET /health`. All checks passing gives `200` with `{ Status: "ok", Service, Checks: [{ Name, Ok, LatencyMs }] }`. Any failure gives `503 SERVICE_UNAVAILABLE` with `Retry-After` and the same list as details; the failure text goes to the log, not to the response.
+- `CreateHealthRoute(Checks, { Path, TimeoutMs, Service, Logger })` serves `GET /health`. All checks passing gives `200` with `{ Status: "ok", Service, Checks: [{ Name, Ok, LatencyMs }] }`. Any failure gives `503 SERVICE_UNAVAILABLE` with `Retry-After` and the same list as details; the failure text goes to the log, not to the response. The route has no authentication and runs every check on every request: keep it off the public network, or mount it behind your own middleware.
 - `CreateServiceAuth(Options)` returns `RequireServiceClient(...Scopes)`. It reads `Authorization: Bearer <key>` or `X-Api-Key`, applies the rules in [Service-key authentication](#service-key-authentication) and stores the client for `GetServiceClient(C)`.
 
 ## HonoOpenApi
@@ -412,13 +420,18 @@ bun run smoke:postgres
 - `Tests/Suites` holds two suites meant to run against every adapter: `Contract.Suite` (the HTTP contract, run on Hono today) and `Store.Suite` (the service client store, run on PostgreSQL today). A new adapter is done when the matching suite passes on it.
 - `build` compiles `Src` to `dist` as CommonJS, adds an ESM entry file per entry point, and writes an ESM copy of every declaration file so a project using `nodenext` resolves the peers' types the same way its own code does.
 - `smoke` loads every entry point from `dist` with `require` and `import`, checks they expose the same objects, and drives the Hono adapter through both.
-- `smoke:consumer` packs the package, installs it with its peers into an empty folder, repeats the smoke test there and type-checks a consumer file, together with the package's own declarations, under six TypeScript module settings.
+- `smoke:consumer` packs the package, installs it with its peers into an empty folder, repeats the smoke test there and type-checks a consumer file, together with the package's own declarations, under six TypeScript module settings. `--peers "hono@^5,@scalar/hono-api-reference@^0.12.0"` repeats it with other versions of the peers; CI does that for Hono 5.
 - `smoke:postgres` loads the built package as an ES module, next to the application's own `drizzle-orm` and `hono`, and runs queries on a real database. It needs `TEST_DATABASE_URL_BASE`.
 - `check:core` fails when a core folder (`Env`, `Logger`, `Lifecycle`, `Crypto`, `Errors`, `Http`, `Stores`) imports anything other than `node:` modules, `zod`, `pino` or `pino-pretty`, or when an adapter imports a package other than its own peer.
 
 ## Releases
 
-A push to `main` that changes `version` in `package.json` runs the Release workflow: it runs the checks, builds `dist`, creates the tag `v<version>` on a commit that carries the build, and installs that tag from GitHub with npm and with Bun before it reports success. A version whose tag exists is skipped.
+A push to `main` that changes `version` in `package.json` runs the Release workflow. A version whose tag exists is skipped, and the workflow releases from `main` only.
+
+1. It runs the checks.
+2. A job with a read-only token builds `dist`, creates the tag `v<version>` on a commit that carries the build, and installs that commit as a dependency.
+3. A second job, which installs nothing, checks the tag commit and pushes it. The tag must be one commit on top of the released commit and hold only `dist` (regular files only), `README.md`, `CHANGELOG.md` and `LICENSE` exactly as in the released commit, and `package.json` without `scripts` and `devDependencies`.
+4. It installs the pushed tag from GitHub with npm and with Bun before it reports success.
 
 ## Source layout
 

@@ -32,7 +32,14 @@ const Run = (Command, Args, Cwd = Work) => {
   }
 };
 
-const Pinned = (Name) => `${Name}@${Manifest.devDependencies[Name]}`;
+const PeerOverrides = (Option("--peers") ?? "").split(",").filter(Boolean);
+const HAS_PEERS_FLAG = Args.some((Arg) => Arg.startsWith("--peers"));
+if ((HAS_PEERS_FLAG && PeerOverrides.length === 0) || PeerOverrides.some((Entry) => Entry.lastIndexOf("@") < 1)) {
+  console.error('Usage: --peers "<name>@<range>,<name>@<range>"');
+  process.exit(1);
+}
+const Overrides = new Map(PeerOverrides.map((Entry) => [Entry.slice(0, Entry.lastIndexOf("@")), Entry]));
+const Pinned = (Name) => Overrides.get(Name) ?? `${Name}@${Manifest.devDependencies[Name]}`;
 
 const PackTarball = () => {
   Run(Npm, ["pack", "--pack-destination", Work], Root);
@@ -46,11 +53,16 @@ const PackTarball = () => {
 
 const Target = Spec ?? PackTarball();
 const PEER_NAMES = Object.keys(Manifest.peerDependencies);
+const UnknownOverrides = [...Overrides.keys()].filter((Name) => !PEER_NAMES.includes(Name));
+if (UnknownOverrides.length > 0) {
+  console.error(`--peers names a package that is not a peer dependency: ${UnknownOverrides.join(", ")}`);
+  process.exit(1);
+}
 const Peers = [...PEER_NAMES, "typescript", "@types/node", "@types/pg"].map(Pinned);
 
 writeFileSync(join(Work, "package.json"), JSON.stringify({ name: "backend-kit-consumer", private: true }, null, 2));
 if (WITH_BUN) Run("bun", ["add", Target, ...Peers]);
-else Run(Npm, ["install", "--no-audit", "--no-fund", Target, ...Peers]);
+else Run(Npm, ["install", "--no-audit", "--no-fund", "--ignore-scripts", Target, ...Peers]);
 console.log(`installed ${Target} with ${WITH_BUN ? "bun" : "npm"}`);
 
 for (const Script of ["Smoke.Dist.cjs", "Smoke.Dist.mjs"]) {
@@ -62,7 +74,14 @@ const Fixture = join(Root, "Scripts", "Fixtures", "Consumer.Types.ts");
 copyFileSync(Fixture, join(Work, "Types.Cjs.ts"));
 copyFileSync(Fixture, join(Work, "Types.Esm.mts"));
 const Tsc = join(Work, "node_modules", "typescript", "bin", "tsc");
+const InstalledHono = JSON.parse(readFileSync(join(Work, "node_modules", "hono", "package.json"), "utf8"));
+const HONO_IS_ESM_ONLY = Number.parseInt(InstalledHono.version, 10) >= 5 && InstalledHono.exports?.["."]?.require === undefined;
+const CannotImportEsmOnly = (File, Flags) => File === "Types.Cjs.ts" && (Flags.includes("node10") || Flags.includes("node16"));
 for (const [File, ...Flags] of TYPE_CHECKS) {
+  if (HONO_IS_ESM_ONLY && CannotImportEsmOnly(File, Flags)) {
+    console.log(`types: skipped ${File} with ${Flags.join(" ")}, a CommonJS file cannot import hono ${InstalledHono.version} there`);
+    continue;
+  }
   const Result = spawnSync(process.execPath, [Tsc, ...BASE_FLAGS, ...Flags, File], { cwd: Work, encoding: "utf8" });
   if (Result.status === null) {
     console.error(`Failed to run the compiler for ${File}`);

@@ -2,7 +2,7 @@
 
 Shared backend building blocks: environment loading, logging, graceful shutdown, crypto helpers, application errors, the HTTP response contract, service-key authentication, a Hono adapter, a PostgreSQL adapter and Redis helpers.
 
-The core does not depend on a web framework or a database driver. Adapters are separate entry points, each with its own optional peer dependency: Hono and PostgreSQL (Drizzle on `pg`) today; Fastify, Nest and MariaDB are planned.
+The core does not depend on a web framework or a database driver. Adapters are separate entry points, each with its own optional peer dependency: Hono and PostgreSQL (Drizzle on `pg`). Another framework or database gets its own entry point when a project needs it.
 
 **Status:** pre-release (`0.1.0-rc`). The API may still change.
 

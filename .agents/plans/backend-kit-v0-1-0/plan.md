@@ -1,7 +1,7 @@
 # backend-kit v0.1.0
 
 - Status: active
-- Goal: Ship @khaymah/backend-kit v0.1.0: neutral core plus Hono, Fastify, Nest adapters on PostgreSQL and MariaDB, usable from JS and TS (ADR-0002, ADR-0003, ADR-0004)
+- Goal: Ship @khaymah/backend-kit v0.1.0: neutral core plus the Hono adapter on PostgreSQL, usable from JS and TS, for new projects (ADR-0002, ADR-0003, ADR-0004 as amended on 2026-12-25)
 - Started: 2026-12-24
 
 ## Phase 1: M0 repo, build and core
@@ -15,32 +15,24 @@ Acceptance: typecheck, tests, build and dist smoke test pass on Bun and Node 20,
 - [x] Repository created, first commit pushed, CI green on GitHub
 
 ## Phase 2: M1 Hono and Postgres
-Acceptance: contract and store suites pass, the Bun pilot project's tests pass on an rc tag
+Acceptance: contract and store suites pass, and the release tag installs from GitHub with npm and Bun
 - [x] Release workflow: build `dist` and create the tag that carries it; install from that tag verified
 - [x] `/Stores` interfaces and `Store.Suite`
 - [x] `/Hono` adapter (error handler, senders, validation, health route, request id) and `Contract.Suite`
 - [x] `/Postgres` (Drizzle and `pg`): base columns, service auth, the moved service-key test
-- [ ] Pilot on one Bun project and one Node JS project with an rc tag
 
-## Phase 3: M2 MariaDb
-Acceptance: the same store suite passes on PostgreSQL and MariaDB
-- [ ] `/MariaDb` on the `mariadb` driver, parameterized queries only
-- [ ] MariaDB service in CI; pilot on one Node CommonJS project
+Dropped by the owner on 2026-12-25: the pilot on one Bun project and one Node JS project. The package is for new projects only; existing projects stay as they are.
 
-## Phase 4: M3 Fastify
-Acceptance: contract suite passes on Fastify with the Joi adapter
-- [ ] `/Fastify` adapter and the Joi details normalizer
-- [ ] Pilot on one Fastify project
-
-## Phase 5: M4 Nest
-Acceptance: contract suite passes on Nest with the class-validator adapter
-- [ ] `/Nest` adapter and the class-validator details normalizer
-- [ ] Pilot on the Nest project
-
-## Phase 6: M5 release
+## Phase 3: release v0.1.0
 Acceptance: security review done and v0.1.0 tagged
-- [ ] Security review of `/MariaDb` and service auth
+- [ ] Security review of service auth
 - [ ] `CHANGELOG.md` and `README.md` final pass; tag `v0.1.0`
+
+## Deferred
+Decided by the owner on 2026-12-25: the package stops at Hono and PostgreSQL. Each of these is written when a new project needs it, and needs its own go-ahead.
+- `/MariaDb` on the `mariadb` driver, parameterized queries only, with the store suite on both databases
+- `/Fastify` adapter and the Joi details normalizer
+- `/Nest` adapter and the class-validator details normalizer
 
 ## Notes
 Decisions, blockers and anything the next session must know.
@@ -53,7 +45,8 @@ Decisions, blockers and anything the next session must know.
 - `zod` 4.3.0 (the peer floor) was checked once by hand: typecheck and the unit tests.
 - Review fixes applied in M0: upstream details removed from responses, `Retry-After` default of 5 seconds on 429 and 503, validation details rebuilt per item, success status with an unreadable body is a failure in the HTTP client, `engines.node >= 20.3.0`.
 - M1 code is released as tag `v0.1.0-rc.1` (2026-12-25). CI and Release passed on GitHub: 144 tests with Redis and PostgreSQL, Node 20.3.0, 20, 22 and 24, Bun, and the tag installed with npm and with Bun.
-- The pilot is the only open M1 item. It changes other repositories, so it waits for the owner's approval of the scope table.
+- Scope change by the owner on 2026-12-25: the package is for new projects only, no existing project is moved to it, and the adapters stop at Hono and PostgreSQL. The kit's stack file for Bun and Hono is being updated to point new projects at the package (Khaymah/sabry-claude-kit pull request 25).
+- Found while sizing the dropped pilot: the adapter does not let a project keep its own response shape, which ADR-0004 mentions; the built package with Hono 5 on Node was checked by hand and is not in CI.
 - Deviations from the approved structure, all in the M1 report: `/HonoOpenApi` is its own entry point; the suites live in `Tests/Suites` and are not shipped; `CreateTestDatabase` is in `/Postgres`; `ResolvePoolSsl` was dropped; the health route returns `SERVICE_UNAVAILABLE` without the failure text; the unknown-route message does not repeat the path.
 - Under ES modules the adapters run on the CommonJS build of `hono` 4 and `drizzle-orm` while the application runs on the ES module build. Verified by `Scripts/Smoke.Postgres.mjs` on Node and Bun. Never use `instanceof` on a peer's class in an adapter.
 - Hono 5 is an ES module package that needs Node.js 22.12. `/Hono` passes the contract suite on it; `/HonoOpenApi` on Hono 5 depends on the reference page package, whose 0.10 line declares Hono 4.

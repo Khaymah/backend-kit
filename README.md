@@ -6,6 +6,8 @@ The core does not depend on a web framework or a database driver. Adapters are s
 
 **Status:** `0.1.0`. Until `1.0.0` a minor version may change the API; the changelog names every such change.
 
+**Background:** [why this is a layer on Bun and Hono and not a new framework](https://github.com/Khaymah/backend-kit/blob/main/Docs/Why-A-Layer-Not-A-Framework.md), with the measurement behind the decision (in Arabic). The benchmark code and raw results are in [`Docs/Benchmark`](https://github.com/Khaymah/backend-kit/tree/main/Docs/Benchmark).
+
 ## Install
 
 The package is not on npm. Install a release tag from GitHub; the tag's commit carries the compiled `dist`.

@@ -35,6 +35,18 @@ describe("SignWebhook / VerifyWebhook", () => {
     expect(VerifyWebhook(SECRET, BODY, Header, 300, NOW + 300)).toBe(true);
   });
 
+  it("refuses a tolerance or a clock value that would switch the expiry check off", () => {
+    const Old = SignWebhook(SECRET, BODY, NOW - 86_400);
+    for (const Tolerance of [Number.NaN, Number.POSITIVE_INFINITY, -1]) {
+      expect(() => InspectWebhookSignature(SECRET, BODY, Old, Tolerance, NOW)).toThrow(RangeError);
+      expect(() => VerifyWebhook(SECRET, BODY, Old, Tolerance, NOW)).toThrow(RangeError);
+    }
+    expect(() => VerifyWebhook(SECRET, BODY, Old, 300, Number.NaN)).toThrow(RangeError);
+    expect(() => VerifyWebhook(SECRET, BODY, null, Number.NaN, NOW)).toThrow(RangeError);
+    expect(VerifyWebhook(SECRET, BODY, SignWebhook(SECRET, BODY, NOW), 0, NOW)).toBe(true);
+    expect(VerifyWebhook(SECRET, BODY, SignWebhook(SECRET, BODY, NOW), 0, NOW + 1)).toBe(false);
+  });
+
   it("rejects a wrong secret and a tampered body or timestamp", () => {
     const Header = SignWebhook(SECRET, BODY, NOW);
     expect(InspectWebhookSignature("another-secret", BODY, Header, 300, NOW)).toEqual({ Valid: false, Reason: "MISMATCH" });

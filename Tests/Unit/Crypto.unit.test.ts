@@ -54,11 +54,13 @@ describe("HMAC, comparison and API keys", () => {
     expect(HmacSha256Hex("secret", new TextEncoder().encode("payload"))).toBe(Expected);
   });
 
-  it("SafeCompare matches only identical strings", () => {
+  it("SafeCompare matches only identical strings, and never an empty one", () => {
     expect(SafeCompare("abc", "abc")).toBe(true);
     expect(SafeCompare("abc", "abd")).toBe(false);
     expect(SafeCompare("abc", "abcd")).toBe(false);
-    expect(SafeCompare("", "")).toBe(true);
+    expect(SafeCompare("", "")).toBe(false);
+    expect(SafeCompare("", "abc")).toBe(false);
+    expect(SafeCompare("abc", "")).toBe(false);
   });
 
   it("generates prefixed, unique keys and hashes them deterministically", () => {

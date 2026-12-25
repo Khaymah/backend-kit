@@ -66,7 +66,7 @@ export const Sha256Hex = (Payload: string | Uint8Array): string => createHash("s
 export const SafeCompare = (Provided: string, Expected: string): boolean => {
   const ProvidedBuffer = Buffer.from(Provided, "utf8");
   const ExpectedBuffer = Buffer.from(Expected, "utf8");
-  if (ProvidedBuffer.length !== ExpectedBuffer.length) return false;
+  if (ExpectedBuffer.length === 0 || ProvidedBuffer.length !== ExpectedBuffer.length) return false;
   return timingSafeEqual(ProvidedBuffer, ExpectedBuffer);
 };
 

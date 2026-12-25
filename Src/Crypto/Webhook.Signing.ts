@@ -39,6 +39,9 @@ export const InspectWebhookSignature = (
   ToleranceSeconds: number = WEBHOOK_DEFAULT_TOLERANCE_SECONDS,
   CurrentSeconds: number = NowSeconds(),
 ): TWebhookVerification => {
+  if (!Number.isFinite(ToleranceSeconds) || ToleranceSeconds < 0 || !Number.isFinite(CurrentSeconds)) {
+    throw new RangeError("ToleranceSeconds must be a finite number that is zero or more, and CurrentSeconds a finite number");
+  }
   if (!Header || Header.trim().length === 0) return { Valid: false, Reason: "MISSING" };
   const Parsed = ParseSignatureHeader(Header);
   if (!Parsed) return { Valid: false, Reason: "MALFORMED" };

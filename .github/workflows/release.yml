@@ -16,6 +16,7 @@ permissions:
 jobs:
   plan:
     name: Find an unreleased version
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -23,7 +24,9 @@ jobs:
       release: ${{ steps.version.outputs.release }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - id: version
         name: Compare the package version with the existing tags
@@ -44,27 +47,26 @@ jobs:
     if: needs.plan.outputs.release == 'true'
     uses: ./.github/workflows/ci.yml
 
-  tag:
-    name: Build and tag v${{ needs.plan.outputs.version }}
+  build:
+    name: Build v${{ needs.plan.outputs.version }} and test its tag commit
     needs: [plan, checks]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
 
     env:
       VERSION: ${{ needs.plan.outputs.version }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
 
@@ -79,12 +81,49 @@ jobs:
           git config user.name "$(git log -1 --format=%an)"
           git config user.email "$(git log -1 --format=%ae)"
           node Scripts/Release.Tag.mjs
+          node Scripts/Release.Verify.mjs
 
-      - name: Install the tag as a git dependency before pushing it
+      - name: Install the tag as a git dependency
         run: node Scripts/Smoke.Consumer.mjs --spec "git+file://$GITHUB_WORKSPACE#v$VERSION"
 
-      - name: Push the tag
-        run: git push origin "refs/tags/v$VERSION"
+      - name: Pack the tag commit for the job that pushes it
+        run: git bundle create "$RUNNER_TEMP/release.bundle" "refs/tags/v$VERSION" "^HEAD"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-bundle
+          path: ${{ runner.temp }}/release.bundle
+          if-no-files-found: error
+          retention-days: 1
+
+  tag:
+    name: Push v${{ needs.plan.outputs.version }}
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-bundle
+          path: ${{ runner.temp }}/release
+
+      - name: Check the tag commit and push it
+        run: |
+          BUNDLE="$RUNNER_TEMP/release/release.bundle"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(node -p "require('./package.json').version")" = "$VERSION"
+          git bundle verify "$BUNDLE"
+          git fetch --no-tags "$BUNDLE" "refs/tags/v$VERSION:refs/tags/v$VERSION"
+          node Scripts/Release.Verify.mjs
+          git push origin "refs/tags/v$VERSION"
 
   verify:
     name: Install v${{ needs.plan.outputs.version }} from GitHub
@@ -96,13 +135,15 @@ jobs:
       VERSION: ${{ needs.plan.outputs.version }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
 

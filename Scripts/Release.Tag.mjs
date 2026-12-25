@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PublishedManifestText } from "./Release.Manifest.mjs";
 
 const Root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const Manifest = JSON.parse(readFileSync(join(Root, "package.json"), "utf8"));
@@ -25,9 +26,8 @@ const Git = (Args) => {
 if (Git(["tag", "--list", Tag]) !== "") Fail(`Tag ${Tag} already exists`);
 if (!existsSync(join(Root, "dist"))) Fail("dist is missing: run the build first");
 
-const { scripts: _Scripts, devDependencies: _DevDependencies, ...Published } = Manifest;
 const PublishedFile = join(Temp, "package.json");
-writeFileSync(PublishedFile, `${JSON.stringify(Published, null, 2)}\n`);
+writeFileSync(PublishedFile, PublishedManifestText(Manifest));
 
 Git(["add", "--force", "--", ...Manifest.files, "LICENSE"]);
 const Blob = Git(["hash-object", "-w", PublishedFile]);

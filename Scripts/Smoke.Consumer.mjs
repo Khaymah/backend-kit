@@ -9,6 +9,10 @@ const Manifest = JSON.parse(readFileSync(join(Root, "package.json"), "utf8"));
 const Work = mkdtempSync(join(tmpdir(), "backend-kit-consumer-"));
 const IS_WINDOWS = process.platform === "win32";
 const Npm = IS_WINDOWS ? "npm.cmd" : "npm";
+const Args = process.argv.slice(2);
+const Option = (Name) => (Args.includes(Name) ? (Args[Args.indexOf(Name) + 1] ?? null) : null);
+const Spec = Option("--spec");
+const WITH_BUN = Option("--with") === "bun";
 const BASE_FLAGS = ["--noEmit", "--strict", "--target", "es2022", "--skipLibCheck"];
 const TYPE_CHECKS = [
   ["Types.Cjs.ts", "--module", "commonjs", "--moduleResolution", "node10", "--esModuleInterop"],
@@ -29,15 +33,23 @@ const Run = (Command, Args, Cwd = Work) => {
 
 const Pinned = (Name) => `${Name}@${Manifest.devDependencies[Name]}`;
 
-Run(Npm, ["pack", "--pack-destination", Work], Root);
-const Tarball = readdirSync(Work).find((Name) => Name.endsWith(".tgz"));
-if (!Tarball) {
-  console.error("npm pack produced no tarball");
-  process.exit(1);
-}
+const PackTarball = () => {
+  Run(Npm, ["pack", "--pack-destination", Work], Root);
+  const Tarball = readdirSync(Work).find((Name) => Name.endsWith(".tgz"));
+  if (!Tarball) {
+    console.error("npm pack produced no tarball");
+    process.exit(1);
+  }
+  return `./${Tarball}`;
+};
+
+const Target = Spec ?? PackTarball();
+const Peers = [Pinned("zod"), Pinned("ioredis"), Pinned("typescript"), Pinned("@types/node")];
 
 writeFileSync(join(Work, "package.json"), JSON.stringify({ name: "backend-kit-consumer", private: true }, null, 2));
-Run(Npm, ["install", "--no-audit", "--no-fund", `./${Tarball}`, Pinned("zod"), Pinned("ioredis"), Pinned("typescript"), Pinned("@types/node")]);
+if (WITH_BUN) Run("bun", ["add", Target, ...Peers]);
+else Run(Npm, ["install", "--no-audit", "--no-fund", Target, ...Peers]);
+console.log(`installed ${Target} with ${WITH_BUN ? "bun" : "npm"}`);
 
 for (const Script of ["Smoke.Dist.cjs", "Smoke.Dist.mjs"]) {
   copyFileSync(join(Root, "Scripts", Script), join(Work, Script));

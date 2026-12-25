@@ -2,6 +2,13 @@
 
 All notable changes to this package are recorded here. Versions follow semantic versioning; anything before `0.1.0` is a release candidate and may change without notice.
 
+## Unreleased
+
+### Documentation
+
+- `README.md` is now in Arabic. The English text moved to `README.en.md`, and a release tag carries both files.
+- `Docs/Why-A-Layer-Not-A-Framework.md` (in Arabic) explains why this is a layer on Bun and Hono and not a new framework. `Docs/Benchmark` holds the code and the raw results of the measurement it quotes, with a README in Arabic and in English.
+
 ## 0.1.0
 
 The first release: the neutral core, the Hono adapter and the PostgreSQL adapter. An adapter for another framework or database is added when a project needs it.

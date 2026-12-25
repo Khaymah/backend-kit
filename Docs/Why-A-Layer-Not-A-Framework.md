@@ -1,3 +1,5 @@
+<div dir="rtl">
+
 # ليه layer فوق Bun + Hono، مش framework جديد
 
 > آخر تحديث: 2026-12-25. كود القياس والنتايج الخام في [`Benchmark/`](Benchmark/).
@@ -119,8 +121,8 @@
 
 - **مش هنبني HTTP engine ولا framework.** Bun + Hono قريبين من سقف الـ runtime، واللي فوق السقف ده (uWebSockets.js) فرقه بيختفي عند أول query.
 - **هنجمّع الكود المتكرر في package واحد:** [`@khaymah/backend-kit`](../README.md).
-  - core محايد مايستوردش framework ولا database driver: environment، logging، graceful shutdown، crypto، errors، شكل الـ response، و service-key authentication.
-  - adapter لكل framework ولكل قاعدة بيانات في entry point لوحده. الموجود دلوقتي: Hono و PostgreSQL (Drizzle على `pg`).
+  - الـ core محايد ومايستوردش framework ولا database driver: environment، logging، graceful shutdown، crypto، errors، شكل الـ response، و service-key authentication.
+  - لكل framework ولكل قاعدة بيانات adapter في entry point لوحده. الموجود دلوقتي: Hono و PostgreSQL (Drizzle على `pg`).
 - **اللي مش في الـ package عن قصد:** تسجيل الدخول، الـ sessions، الصلاحيات، الـ settings، الـ queues، والـ rate limiting. دول بيختلفوا من مشروع لمشروع، فبيفضلوا في المشروع.
 
 ## الحالة الحالية
@@ -148,3 +150,5 @@
 - [Elysia: 2x faster than Encore, 1 year later](https://elysiajs.com/blog/elysia-v-encore)
 - [encoredev/ts-benchmarks](https://github.com/encoredev/ts-benchmarks)
 - [oha](https://github.com/hatoo/oha)
+
+</div>

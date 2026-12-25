@@ -1,4 +1,8 @@
+<div dir="rtl">
+
 # كود القياس
+
+[English](README.en.md)
 
 ده الكود اللي طلّع الأرقام في [ليه layer فوق Bun + Hono، مش framework جديد](../Why-A-Layer-Not-A-Framework.md). اقرا حدود القياس هناك قبل ما تعتمد على أي رقم.
 
@@ -19,7 +23,7 @@
 
 ## المتطلبات
 
-- Linux بـ 4 cores على الأقل. الـ script بيثبّت السيرفر على cores 0 و 1 والـ load generator على 2 و 3 بـ `taskset`، وبيقرا استهلاك الـ CPU والذاكرة من `/proc`.
+- نظام Linux بـ 4 cores على الأقل. الـ script بيثبّت السيرفر على cores 0 و 1 والـ load generator على 2 و 3 بـ `taskset`، وبيقرا استهلاك الـ CPU والذاكرة من `/proc`.
 - Bun 1.4.5 و Node.js 22.24.0 عشان تعيد نفس القياس، أو الإصدارات اللي عايز تقيسها.
 - Python 3.
 - PostgreSQL 16.
@@ -68,8 +72,8 @@ DATABASE_URL="postgres://127.0.0.1:5432/bench" python3 run.py
 
 ## شكل `results.json`
 
-- `runs`: سطر لكل تشغيل فيه `server` و `test` و `rep` و `rps` و `p50_ms` و `p99_ms` و `ok_ratio` (نسبة الردود اللي رجعت 200) و `server_cpu` (عدد الـ cores اللي استهلكها السيرفر) و `other_cores_busy` (انشغال الـ cores بتاعة الـ load generator وقاعدة البيانات).
-- `summary`: لكل سيرفر واختبار، الـ median وأقل وأعلى `rps`، والذاكرة قبل الحمل وبعده.
+- الـ `runs`: سطر لكل تشغيل فيه `server` و `test` و `rep` و `rps` و `p50_ms` و `p99_ms` و `ok_ratio` (نسبة الردود اللي رجعت 200) و `server_cpu` (عدد الـ cores اللي استهلكها السيرفر) و `other_cores_busy` (انشغال الـ cores بتاعة الـ load generator وقاعدة البيانات).
+- الـ `summary`: لكل سيرفر واختبار، الـ median وأقل وأعلى `rps`، والذاكرة قبل الحمل وبعده.
 
 ## الفرق عن التشغيل الأصلي
 
@@ -80,3 +84,5 @@ DATABASE_URL="postgres://127.0.0.1:5432/bench" python3 run.py
 - قيمة الاسم في الـ request body اتغيّرت لقيمة بنفس الطول.
 
 بعد التغييرات دي اتشغّل الـ script مرة قصيرة للتأكد إن الخمس سيرفرات والـ 24 اختبار بيشتغلوا. الأرقام المنشورة من التشغيل الأصلي.
+
+</div>

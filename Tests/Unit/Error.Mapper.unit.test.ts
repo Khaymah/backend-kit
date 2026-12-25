@@ -192,6 +192,22 @@ describe("CreateErrorMapper", () => {
   });
 });
 
+describe("MapClientStatusError headers", () => {
+  it("adds Retry-After to a 429, keeps a carried hint, and carries WWW-Authenticate", () => {
+    expect(MapClientStatusError(429, "Slow down", REQUEST).Headers["Retry-After"]).toBe("5");
+    expect(MapClientStatusError(429, "Slow down", REQUEST, undefined, { RetryAfter: "42" }).Headers["Retry-After"]).toBe("42");
+    expect(MapClientStatusError(429, "Slow down", REQUEST, undefined, { RetryAfter: "" }).Headers["Retry-After"]).toBe("5");
+    expect(MapClientStatusError(413, "Body too large", REQUEST).Headers["Retry-After"]).toBeUndefined();
+    expect(MapClientStatusError(401, "Unauthorized", REQUEST, undefined, { WwwAuthenticate: "Basic" }).Headers).toEqual({
+      "X-Request-Id": REQUEST.RequestId,
+      "WWW-Authenticate": "Basic",
+    });
+    expect(MapClientStatusError(503, "down", REQUEST, undefined, { RetryAfter: "9", WwwAuthenticate: "Basic" }).Headers).toEqual({
+      "X-Request-Id": REQUEST.RequestId,
+    });
+  });
+});
+
 describe("MapClientStatusError", () => {
   it("maps a framework 4xx status to its generic code", () => {
     expect(MapClientStatusError(413, "Body too large", REQUEST)).toMatchObject({ Status: 413, Code: "PAYLOAD_TOO_LARGE", Message: "Body too large", Details: [] });

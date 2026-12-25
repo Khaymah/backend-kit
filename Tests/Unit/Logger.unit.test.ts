@@ -24,6 +24,41 @@ describe("CreateLogger", () => {
     expect(JSON.parse(Lines[1])).toMatchObject({ Module: "Other", Message: "From child" });
   });
 
+  it("logs the cause chain with its code, and a failed query without its parameter values", async () => {
+    const Lines: string[] = [];
+    const Destination = new Writable({
+      write(Chunk: Buffer, _Encoding: BufferEncoding, Callback: () => void): void {
+        Lines.push(Chunk.toString());
+        Callback();
+      },
+    });
+    const Logger = CreateLogger("TestService", "Unit", { Level: "info", Pretty: false, Destination });
+
+    const Refused = Object.assign(new Error("connect ECONNREFUSED 10.0.0.5:5432"), { code: "ECONNREFUSED" });
+    const Statement = 'select "Id" from "ServiceClients" where "KeyHash" = $1 limit $2';
+    const Failed = Object.assign(new Error(`Failed query: ${Statement}\nparams: secret-hash-value,1`, { cause: Refused }), {
+      query: Statement,
+      params: ["secret-hash-value", 1],
+    });
+    let Deep = new Error("level 0");
+    for (let Level = 1; Level <= 6; Level += 1) Deep = new Error(`level ${Level}`, { cause: Deep });
+
+    Logger.Error("Lookup failed", { Error: Failed });
+    Logger.Error("Deep failure", { Error: Deep });
+    await new Promise((Resolve) => setTimeout(Resolve, 10));
+
+    expect(Lines[0]).not.toContain("secret-hash-value");
+    const First = JSON.parse(Lines[0]) as { Error: { Message: string; Query: string; Stack: string; Cause: { Message: string; Code: string } } };
+    expect(First.Error.Message).toBe("Failed query");
+    expect(First.Error.Query).toBe(Statement);
+    expect(First.Error.Stack).toContain("Failed query");
+    expect(First.Error.Cause).toMatchObject({ Message: "connect ECONNREFUSED 10.0.0.5:5432", Code: "ECONNREFUSED" });
+
+    const Second = JSON.parse(Lines[1]) as { Error: { Cause?: { Cause?: { Cause?: { Message: string; Cause?: unknown } } } } };
+    expect(Second.Error.Cause?.Cause?.Cause?.Message).toBe("level 3");
+    expect(Second.Error.Cause?.Cause?.Cause?.Cause).toBeUndefined();
+  });
+
   it("NOOP_LOGGER accepts every call and returns itself as child", () => {
     NOOP_LOGGER.Error("x");
     NOOP_LOGGER.Warn("x", { A: 1 });

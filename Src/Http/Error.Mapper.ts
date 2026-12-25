@@ -29,6 +29,11 @@ export type TMappedError = {
 
 export type TErrorMapper = (ErrorInstance: unknown, Request: TRequestInfo) => TMappedError;
 
+export type TCarriedHeaders = {
+  RetryAfter?: string | null;
+  WwwAuthenticate?: string | null;
+};
+
 const CLIENT_STATUS_CODES: Record<number, string> = {
   401: ERROR_CODES.AUTH_REQUIRED,
   403: ERROR_CODES.FORBIDDEN,
@@ -109,13 +114,18 @@ export const MapClientStatusError = (
   Message: string,
   Request: TRequestInfo,
   Logger: ILogger = NOOP_LOGGER,
+  Carried: TCarriedHeaders = {},
 ): TMappedError => {
   if (Status < 400 || Status > 499) {
     Logger.Error("Unexpected framework status", { ...Request, Status, ErrorMessage: Message });
     return ToMapped(Request, 500, ERROR_CODES.INTERNAL_ERROR, INTERNAL_ERROR_MESSAGE, []);
   }
   Logger.Warn("HTTP exception", { ...Request, Status, ErrorMessage: Message });
-  return ToMapped(Request, Status, MapClientStatusToCode(Status), Message.length > 0 ? Message : "Request rejected", []);
+  const Mapped = ToMapped(Request, Status, MapClientStatusToCode(Status), Message.length > 0 ? Message : "Request rejected", []);
+  const RetryAfter = Carried.RetryAfter || (Status === 429 ? String(DEFAULT_RETRY_AFTER_SECONDS) : null);
+  if (RetryAfter) Mapped.Headers["Retry-After"] = RetryAfter;
+  if (Carried.WwwAuthenticate) Mapped.Headers["WWW-Authenticate"] = Carried.WwwAuthenticate;
+  return Mapped;
 };
 
 export const ToErrorBody = (Mapped: TMappedError): TApiErrorResponse =>

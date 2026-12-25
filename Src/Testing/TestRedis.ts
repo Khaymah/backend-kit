@@ -1,4 +1,4 @@
-import type Redis from "ioredis";
+import type { Redis } from "ioredis";
 import { CloseRedis, CreateRedisClient } from "../Redis/Redis.Factory.ts";
 
 export const DEFAULT_TEST_REDIS_URL = "redis://127.0.0.1:6379";

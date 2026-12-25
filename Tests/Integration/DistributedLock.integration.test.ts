@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "bun:test";
-import type Redis from "ioredis";
+import type { Redis } from "ioredis";
 import { uuidv7 } from "uuidv7";
 import { DistributedLock, LockLostError, LockTimeoutError } from "../../Src/Redis/Index.ts";
 import { CreateTestRedis, Sleep, type TTestRedis } from "../../Src/Testing/Index.ts";

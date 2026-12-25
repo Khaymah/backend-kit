@@ -1,0 +1,23 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.SendError = exports.SendNoContent = exports.SendCursorPaginated = exports.SendPaginated = exports.SendAccepted = exports.SendCreated = exports.SendSuccess = void 0;
+const Contract_ts_1 = require("../Http/Contract.js");
+const Request_Id_ts_1 = require("../Http/Request.Id.js");
+const Request_Id_ts_2 = require("./Request.Id.js");
+const SendSuccess = (C, Data, Message = "OK", Status = 200, Meta) => C.json((0, Contract_ts_1.BuildSuccessBody)(Data, Message, Meta), Status);
+exports.SendSuccess = SendSuccess;
+const SendCreated = (C, Data, Message = "Created") => (0, exports.SendSuccess)(C, Data, Message, 201);
+exports.SendCreated = SendCreated;
+const SendAccepted = (C, Data, Message = "Accepted") => (0, exports.SendSuccess)(C, Data, Message, 202);
+exports.SendAccepted = SendAccepted;
+const SendPaginated = (C, Items, Meta, Message = "OK") => (0, exports.SendSuccess)(C, Items, Message, 200, Meta);
+exports.SendPaginated = SendPaginated;
+const SendCursorPaginated = (C, Items, Meta, Message = "OK") => (0, exports.SendSuccess)(C, Items, Message, 200, Meta);
+exports.SendCursorPaginated = SendCursorPaginated;
+const SendNoContent = (C) => C.body(null, 204);
+exports.SendNoContent = SendNoContent;
+const SendError = (C, Status, Code, Message, Details = []) => {
+    const Id = (0, Request_Id_ts_2.GetRequestId)(C);
+    return C.json((0, Contract_ts_1.BuildErrorBody)(Code, Message, Details, Id), Status, { [Request_Id_ts_1.REQUEST_ID_HEADER]: Id });
+};
+exports.SendError = SendError;
